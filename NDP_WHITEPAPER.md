@@ -450,7 +450,7 @@ Gradient Packet:
                                             │ Packets
     ┌─────────────┐    Knowledge     ┌──────▼──────┐
     │ Data Source  │───Packets───────▶│  GPU Node B  │
-    │  (.qubgpu)  │      (UDP)       │  (Vast.ai)   │
+    │  (.qubgpu)  │      (UDP)       │  (Vultr GPU) │
     └─────────────┘                  └──────┬──────┘
                                             │ Gradient
                                             │ Packets

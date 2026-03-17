@@ -154,7 +154,7 @@ tr:hover{background:var(--surface2)}
 <!-- ═══════════ DASHBOARD ═══════════ -->
 <div id="page-dashboard" class="page active">
   <h1>Dashboard</h1>
-  <p class="subtitle">QubGPU Neural Datagram Protocol Platform</p>
+  <p class="subtitle">QubGPU Neural Datagram Protocol Platform — Powered by Vultr GPU Cloud</p>
 
   <div class="stats-row" id="gpu-stats">
     <div class="stat-card"><div class="value" id="stat-gpu">—</div><div class="label">GPU</div></div>
@@ -190,22 +190,20 @@ tr:hover{background:var(--surface2)}
     </div>
   </div>
 
-  <div class="card" style="border-color:var(--green)">
-    <h3 style="color:var(--green)">Real Benchmark Results (RTX 3090, 585K Examples)</h3>
-    <p style="color:var(--muted);font-size:0.85em;margin-bottom:12px">Trained on 585,487 real coding examples (954MB) — CodeFeedback + Magicoder + Alpaca</p>
-    <div class="stats-row">
-      <div class="stat-card"><div class="value" style="color:var(--green)">14.8×</div><div class="label">Data Loading Speedup</div></div>
-      <div class="stat-card"><div class="value" style="color:var(--accent)">7.1×</div><div class="label">Token Throughput</div></div>
-      <div class="stat-card"><div class="value" style="color:var(--orange)">2,000</div><div class="label">Training Steps</div></div>
-      <div class="stat-card"><div class="value" style="color:var(--purple)">0.875</div><div class="label">Model Quality</div></div>
+  <div class="card" style="border-color:var(--green)" id="dash-bench-card">
+    <h3 style="color:var(--green)">Real Benchmark Results (RTX 3090)</h3>
+    <p style="color:var(--muted);font-size:0.85em;margin-bottom:12px">Real A/B training comparison — CodeFeedback + Magicoder + Alpaca</p>
+    <div class="stats-row" id="dash-bench-hero">
+      <div class="stat-card"><div class="value" style="color:var(--green)" id="dash-load-speed">—</div><div class="label">Data Loading Speedup</div></div>
+      <div class="stat-card"><div class="value" style="color:var(--accent)" id="dash-token-speed">—</div><div class="label">Token Throughput</div></div>
+      <div class="stat-card"><div class="value" style="color:var(--orange)" id="dash-train-steps">—</div><div class="label">Training Steps</div></div>
+      <div class="stat-card"><div class="value" style="color:var(--purple)" id="dash-quality">—</div><div class="label">Best Quality</div></div>
     </div>
     <table style="font-size:0.85em;margin-top:8px">
-      <tr><th>Metric</th><th>Traditional</th><th>NDP Zero-Copy</th><th>Result</th></tr>
-      <tr><td>Samples/sec</td><td>198</td><td>2,938</td><td style="color:var(--green);font-weight:700">14.8× faster</td></tr>
-      <tr><td>Tokens/sec</td><td>101,395</td><td>1,503,695</td><td style="color:var(--green);font-weight:700">7.1× faster</td></tr>
-      <tr><td>Training throughput</td><td>212,851 tok/s</td><td>1,570 tok/s (LoRA)</td><td style="color:var(--green);font-weight:700">Loss: 0.6888</td></tr>
-      <tr><td>Quality (NDP+CRC-Drop)</td><td>—</td><td>0.875</td><td style="color:var(--green);font-weight:700">0.875 avg</td></tr>
-      <tr><td>Training Time</td><td>—</td><td>21.7 min</td><td>2,000 steps</td></tr>
+      <thead><tr><th>Metric</th><th>Traditional (JSONL)</th><th>NDP Zero-Copy</th><th>Result</th></tr></thead>
+      <tbody id="dash-bench-table">
+        <tr><td colspan="4" style="color:var(--muted);text-align:center">Loading benchmark data...</td></tr>
+      </tbody>
     </table>
   </div>
 </div>
@@ -278,7 +276,7 @@ tr:hover{background:var(--surface2)}
 
   <div class="card" style="border-color:var(--green);margin-bottom:16px;padding:14px;font-size:0.88em">
     <strong style="color:var(--green)">💡 Recommended Settings (Tested on RTX 3090):</strong>
-    <span style="color:var(--muted)"> Qwen2.5-Coder-1.5B • 585K examples • Batch 2 × 8 grad accum • QubGPU format • CRC Drop 0.05 → Loss: 0.6888 • Quality: 0.875</span>
+    <span style="color:var(--muted)"> Qwen2.5-Coder-1.5B • QubGPU format • Batch 2 × 8 grad accum • CRC Drop 0.05</span>
   </div>
 
   <div id="training-config" class="card">
@@ -291,10 +289,10 @@ tr:hover{background:var(--surface2)}
       <div class="form-group">
         <label>Base Model</label>
         <select id="train-model">
-          <option value="Qwen/Qwen2.5-Coder-1.5B-Instruct" selected>Qwen2.5-Coder-1.5B ✓ Tested</option>
+          <option value="/opt/qubgpu/models/qwen-1.5b-base" selected>Qwen2.5-Coder-1.5B (Local) ✓ Tested</option>
+          <option value="Qwen/Qwen2.5-Coder-1.5B-Instruct">Qwen2.5-Coder-1.5B (HuggingFace)</option>
           <option value="Qwen/Qwen2.5-Coder-3B-Instruct">Qwen2.5-Coder-3B</option>
           <option value="Qwen/Qwen2.5-Coder-7B-Instruct">Qwen2.5-Coder-7B</option>
-          <option value="microsoft/phi-2">Phi-2 (2.7B)</option>
         </select>
       </div>
     </div>
@@ -447,7 +445,7 @@ tr:hover{background:var(--surface2)}
 <!-- ═══════════ BENCHMARKS ═══════════ -->
 <div id="page-benchmarks" class="page">
   <h1>Benchmark Results</h1>
-  <p class="subtitle">Real A/B test results from RTX 3090 — Qwen2.5-Coder-1.5B trained on 585K examples (954MB dataset)</p>
+  <p class="subtitle">Real A/B test results on Vultr GPU Cloud RTX 3090 — Qwen2.5-Coder-1.5B trained on 585K examples (954MB dataset)</p>
 
   <div id="bench-loading"><p style="color:var(--muted)">Loading benchmark results...</p></div>
 
@@ -477,7 +475,7 @@ tr:hover{background:var(--surface2)}
 
     <!-- Training Results -->
     <div class="card" style="border-color:var(--accent)">
-      <h3 style="color:var(--accent)">Training Results (2,000 Steps, LoRA Fine-Tune on 954MB Dataset)</h3>
+      <h3 style="color:var(--accent)">Training Results</h3>
       <div class="stats-row" id="b-training-stats"></div>
       <table>
         <thead><tr><th>Pipeline</th><th>Throughput</th><th>Final Loss</th><th>Notes</th></tr></thead>
@@ -487,15 +485,15 @@ tr:hover{background:var(--surface2)}
 
     <!-- Training Loss Curve -->
     <div class="card" style="border-color:var(--accent)">
-      <h3 style="color:var(--accent)">Training Loss Curve (Live from 2,000 Steps)</h3>
+      <h3 style="color:var(--accent)">Training Loss Curve</h3>
       <canvas id="loss-curve-canvas" width="800" height="300" style="width:100%;max-height:300px"></canvas>
-      <p style="color:var(--muted);font-size:0.82em;margin-top:8px">Loss decreased from 1.55 → 0.69 across 2,000 steps (55% reduction). Convergence achieved around step 600.</p>
+      <p id="loss-curve-desc" style="color:var(--muted);font-size:0.82em;margin-top:8px"></p>
     </div>
 
     <!-- Quality Comparison -->
     <div class="card" style="border-color:var(--purple)">
-      <h3 style="color:var(--purple)">Model Quality (6 Real Coding Tasks)</h3>
-      <p style="color:var(--muted);font-size:0.85em;margin-bottom:10px">Tasks: Fibonacci, Palindrome, Merge Lists, Max Subarray, BST, Reverse Linked List</p>
+      <h3 style="color:var(--purple)">Model Quality Comparison (6 Coding Tasks)</h3>
+      <p style="color:var(--muted);font-size:0.85em;margin-bottom:10px">Quality scored across all 3 pipelines — JSONL vs NDP vs NDP+CRC-Drop</p>
       <table>
         <thead><tr><th>Prompt</th><th>Quality</th><th>Tokens</th><th>Time</th><th>Preview</th></tr></thead>
         <tbody id="b-quality-table"></tbody>
@@ -927,6 +925,16 @@ async function loadDashboard() {
     const statusMap = {idle:'⏸ Idle',training:'🔥 Training',converting:'⚙️ Converting',completed:'✅ Done',error:'❌ Error'};
     document.getElementById('stat-training').textContent = statusMap[ts.status] || ts.status || 'idle';
   } catch(e) { console.error(e); }
+  // Also load benchmark data for dashboard stats
+  try {
+    if (!_benchData) {
+      const r = await fetch(API+'/api/benchmarks/real');
+      const d = await r.json();
+      if (!d.error) { _benchData = d; populateDashboardBenchmarks(d); }
+    } else {
+      populateDashboardBenchmarks(_benchData);
+    }
+  } catch(e) { console.error(e); }
 }
 
 // ── Datasets ──
@@ -1092,10 +1100,16 @@ async function loadDatasetsForTraining() {
     const d = await r.json();
     const sel = document.getElementById('train-dataset');
     sel.innerHTML = '<option value="">Select dataset...</option>';
+    const seen = new Set();
     for (const ds of d.datasets) {
       if (ds.format === 'jsonl' || ds.format === 'qubgpu') {
-        const converted = ds.converted || ds.format === 'qubgpu' ? ' ✓' : '';
-        sel.innerHTML += `<option value="${ds.id}">${ds.name} (${fmt(ds.examples||ds.packets||0)} entries)${converted}</option>`;
+        if (seen.has(ds.id)) continue;
+        seen.add(ds.id);
+        const hasQubgpu = d.datasets.some(x => x.id === ds.id && x.format === 'qubgpu');
+        const hasJsonl = d.datasets.some(x => x.id === ds.id && x.format === 'jsonl');
+        const formats = [hasJsonl?'JSONL':'', hasQubgpu?'.qubgpu':''].filter(Boolean).join(' + ');
+        const count = ds.examples || ds.packets || 0;
+        sel.innerHTML += `<option value="${ds.id}">${ds.id} (${fmt(count)} entries, ${formats})</option>`;
       }
     }
   } catch(e) {}
@@ -1428,12 +1442,15 @@ async function runBenchmark() {
 }
 
 // ── Benchmarks ──
+let _benchData = null;
+
 async function loadBenchmarkResults() {
   try {
     const r = await fetch(API+'/api/benchmarks/real');
     const d = await r.json();
+    _benchData = d;
     if (d.error) {
-      document.getElementById('bench-loading').innerHTML = '<p style="color:var(--orange)">'+d.error+' Run training/real_ab_benchmark.py on the GPU first.</p>';
+      document.getElementById('bench-loading').innerHTML = '<p style="color:var(--orange)">'+d.error+' Run benchmarks/real_ab_training.py on the GPU first.</p>';
       return;
     }
     document.getElementById('bench-loading').classList.add('hidden');
@@ -1447,91 +1464,143 @@ async function loadBenchmarkResults() {
     const tB = d.training_b || {};
     const tBC = d.training_b_crc || {};
 
+    // Normalize field names (old data uses throughput_tokens_sec, new uses tokens_per_sec)
+    for (const t of [tA, tB, tBC]) {
+      if (!t.tokens_per_sec && t.throughput_tokens_sec) t.tokens_per_sec = t.throughput_tokens_sec;
+      if (t.final_loss == null && t.loss != null) t.final_loss = t.loss;
+    }
+
+    // Determine which is faster for correct highlighting
+    const ndpFasterLoad = (dlB.samples_per_sec || 0) > (dlA.samples_per_sec || 0);
+    const loadSpeedupVal = sum.data_loading_speedup || (ndpFasterLoad
+      ? (dlB.samples_per_sec / (dlA.samples_per_sec || 1))
+      : (dlA.samples_per_sec / (dlB.samples_per_sec || 1)));
+    const tokenSpeedupVal = sum.token_loading_speedup || (ndpFasterLoad
+      ? (dlB.tokens_per_sec / (dlA.tokens_per_sec || 1))
+      : (dlA.tokens_per_sec / (dlB.tokens_per_sec || 1)));
+
     // Hero stats
-    document.getElementById('b-load-speed').textContent = (sum.data_loading_speedup?.toFixed(1) || '—') + '×';
-    document.getElementById('b-token-speed').textContent = (sum.token_loading_speedup?.toFixed(1) || '—') + '×';
-    document.getElementById('b-train-speed').textContent = (sum.training_steps || 2000) + ' steps';
-    document.getElementById('b-quality').textContent = (sum.quality_ndp_crc_drop?.toFixed(3) || '0.875');
+    document.getElementById('b-load-speed').textContent = loadSpeedupVal.toFixed(1) + '×';
+    document.getElementById('b-token-speed').textContent = tokenSpeedupVal.toFixed(1) + '×';
+    document.getElementById('b-train-speed').textContent = (sum.training_steps || tA.steps || 200) + ' steps';
+    document.getElementById('b-quality').textContent = (sum.quality_ndp_crc_drop || tBC.quality || 0).toFixed(3);
 
     // Config
-    const modelShort = (cfg.model || '').replace('Qwen/','');
+    const modelShort = (cfg.model || '').split('/').pop();
     const gpuShort = (cfg.gpu || '').replace('NVIDIA ','');
     document.getElementById('b-config').innerHTML =
-      `<div class="stat-card"><div class="value" style="font-size:1.2em">${modelShort || 'Qwen2.5-Coder-1.5B'}</div><div class="label">Model</div></div>`+
-      `<div class="stat-card"><div class="value" style="font-size:1.2em">${gpuShort || 'RTX 3090'}</div><div class="label">GPU</div></div>`+
-      `<div class="stat-card"><div class="value" style="font-size:1.2em">${(sum.dataset_examples||585487).toLocaleString()}</div><div class="label">Training Examples</div></div>`+
-      `<div class="stat-card"><div class="value" style="font-size:1.2em">${sum.dataset_size_mb || 954} MB</div><div class="label">Dataset Size</div></div>`+
-      `<div class="stat-card"><div class="value" style="font-size:1.2em">${cfg.batch_size||2} × 8</div><div class="label">Batch × Grad Accum</div></div>`;
+      `<div class="stat-card"><div class="value" style="font-size:1.1em">${modelShort || 'Qwen2.5-Coder-1.5B'}</div><div class="label">Model</div></div>`+
+      `<div class="stat-card"><div class="value" style="font-size:1.1em">${gpuShort || 'RTX 3090'}</div><div class="label">GPU</div></div>`+
+      `<div class="stat-card"><div class="value" style="font-size:1.1em">${(sum.dataset_examples||50000).toLocaleString()}</div><div class="label">Training Examples</div></div>`+
+      `<div class="stat-card"><div class="value" style="font-size:1.1em">${sum.dataset_size_mb || 954} MB</div><div class="label">Dataset Size</div></div>`+
+      `<div class="stat-card"><div class="value" style="font-size:1.1em">${cfg.batch_size||2} × ${cfg.grad_accum||8}</div><div class="label">Batch × Grad Accum</div></div>`;
 
-    // Data Loading table
-    const loadSpeedup = dlA.samples_per_sec && dlB.samples_per_sec ? (dlA.samples_per_sec / dlB.samples_per_sec).toFixed(1) : '—';
-    const tokenSpeedup = dlA.tokens_per_sec && dlB.tokens_per_sec ? (dlA.tokens_per_sec / dlB.tokens_per_sec).toFixed(1) : '—';
+    // Data Loading table — highlight the faster one
+    const fmtSps = (v) => v ? v.toLocaleString(undefined,{maximumFractionDigits:0}) : '—';
+    const fmtTps = (v) => v ? v.toLocaleString(undefined,{maximumFractionDigits:0}) : '—';
+    const greenStyle = 'color:var(--green);font-weight:700';
     document.getElementById('b-loading-table').innerHTML =
-      `<tr><td>Samples/sec</td><td>${dlA.samples_per_sec?.toFixed(0) || '—'}</td><td><strong style="color:var(--green)">${dlB.samples_per_sec?.toFixed(0) || '—'}</strong></td><td style="color:var(--green);font-weight:700">${sum.data_loading_speedup?.toFixed(1) || loadSpeedup}× speedup</td></tr>`+
-      `<tr><td>Tokens/sec</td><td>${dlA.tokens_per_sec?.toFixed(0) || '—'}</td><td><strong style="color:var(--green)">${dlB.tokens_per_sec?.toFixed(0) || '—'}</strong></td><td style="color:var(--green);font-weight:700">${sum.token_loading_speedup?.toFixed(1) || tokenSpeedup}× speedup</td></tr>`+
-      `<tr><td>Total Time</td><td>${dlA.time_sec?.toFixed(2) || '—'}s</td><td><strong style="color:var(--green)">${dlB.time_sec?.toFixed(2) || '—'}s</strong></td><td>For ${dlA.samples || 400} samples</td></tr>`;
+      `<tr><td>Samples/sec</td>`+
+      `<td${!ndpFasterLoad?' style="'+greenStyle+'"':''}>${fmtSps(dlA.samples_per_sec)}</td>`+
+      `<td${ndpFasterLoad?' style="'+greenStyle+'"':''}>${fmtSps(dlB.samples_per_sec)}</td>`+
+      `<td style="${greenStyle}">${loadSpeedupVal.toFixed(1)}× ${ndpFasterLoad?'NDP':'JSONL'} faster</td></tr>`+
+      `<tr><td>Tokens/sec</td>`+
+      `<td${!ndpFasterLoad?' style="'+greenStyle+'"':''}>${fmtTps(dlA.tokens_per_sec)}</td>`+
+      `<td${ndpFasterLoad?' style="'+greenStyle+'"':''}>${fmtTps(dlB.tokens_per_sec)}</td>`+
+      `<td style="${greenStyle}">${tokenSpeedupVal.toFixed(1)}× ${ndpFasterLoad?'NDP':'JSONL'} faster</td></tr>`+
+      `<tr><td>Load Time (${dlA.samples||400} samples)</td>`+
+      `<td>${dlA.time_sec?.toFixed(3)||'—'}s</td>`+
+      `<td>${dlB.time_sec?.toFixed(3)||'—'}s</td>`+
+      `<td style="color:var(--muted)">${ndpFasterLoad?'NDP':'JSONL'} mmap vs tokenize-on-the-fly</td></tr>`;
 
     // Training stats row
+    const bestLoss = Math.min(tA.final_loss||99, tB.final_loss||99, tBC.final_loss||99);
+    const ndpTimeSec = sum.training_time_ndp_sec || tB.total_time_sec;
+    const jsonlTimeSec = sum.training_time_jsonl_sec || tA.total_time_sec;
+    const trainSpeedup = sum.training_speedup || (tA.tokens_per_sec && tB.tokens_per_sec ? (tB.tokens_per_sec / tA.tokens_per_sec) : 0);
     document.getElementById('b-training-stats').innerHTML =
-      `<div class="stat-card"><div class="value" style="color:var(--accent)">${sum.training_steps || 2000}</div><div class="label">Training Steps</div></div>`+
-      `<div class="stat-card"><div class="value" style="color:var(--green)">${sum.training_final_loss || '0.6888'}</div><div class="label">Final Loss</div></div>`+
-      `<div class="stat-card"><div class="value" style="color:var(--accent)">${sum.training_time_min?.toFixed(1) || '21.7'} min</div><div class="label">Training Time</div></div>`+
-      `<div class="stat-card"><div class="value" style="color:var(--green)">${tB.throughput_tokens_sec?.toLocaleString() || '1,570'}</div><div class="label">Tokens/sec (NDP)</div></div>`;
+      `<div class="stat-card"><div class="value" style="color:var(--accent)">${sum.training_steps || tA.steps || 200}</div><div class="label">Steps per Pipeline</div></div>`+
+      `<div class="stat-card"><div class="value" style="color:var(--green)">${bestLoss < 99 ? bestLoss.toFixed(4) : '—'}</div><div class="label">Best Final Loss</div></div>`+
+      `<div class="stat-card"><div class="value" style="color:var(--accent)">${trainSpeedup ? trainSpeedup.toFixed(2)+'×' : '—'}</div><div class="label">NDP Training Speedup</div></div>`+
+      `<div class="stat-card"><div class="value" style="color:var(--green)">${tB.tokens_per_sec ? tB.tokens_per_sec.toLocaleString(undefined,{maximumFractionDigits:0}) : '—'}</div><div class="label">NDP tok/s</div></div>`;
 
-    // Training table
+    // Training comparison table — 3 pipelines with all metrics
     const pipelines = [
-      {name:'Pipeline A (Traditional JSONL)', data: tA, note:'Tokenize-on-the-fly'},
-      {name:'Pipeline B (NDP Zero-Copy)', data: tB, note:'Pre-tokenized binary, mmap'},
-      {name:'Pipeline B+ (NDP + CRC-Drop 5%)', data: tBC, note:'Data augmentation via packet drop'},
+      {name:'Traditional JSONL', data: tA, note:'Tokenize-on-the-fly', color:''},
+      {name:'NDP Zero-Copy', data: tB, note:'Pre-tokenized binary, mmap', color:'var(--accent)'},
+      {name:'NDP + CRC-Drop 5%', data: tBC, note:'Data augmentation via packet drop', color:'var(--green)'},
     ];
     let trainHtml = '';
     for (const p of pipelines) {
-      const isBest = p.name.includes('CRC');
-      const isNDP = p.name.includes('Zero');
-      const style = isBest ? 'color:var(--green);font-weight:700' : isNDP ? 'color:var(--accent)' : '';
-      const tps = p.data.throughput_tokens_sec;
+      const style = p.color ? `color:${p.color};font-weight:700` : '';
+      const tps = p.data.tokens_per_sec;
+      const totalSec = p.data.total_time_sec;
       trainHtml += `<tr>
         <td><strong style="${style}">${p.name}</strong></td>
-        <td>${tps ? tps.toLocaleString() + ' tok/s' : '—'}</td>
-        <td>${p.data.loss != null ? p.data.loss.toFixed(4) : '—'}</td>
-        <td style="color:var(--muted);font-size:0.85em">${p.note}</td>
+        <td>${tps ? tps.toLocaleString(undefined,{maximumFractionDigits:0}) + ' tok/s' : '—'}</td>
+        <td>${p.data.final_loss != null ? p.data.final_loss.toFixed(4) : '—'}</td>
+        <td style="color:var(--muted);font-size:0.85em">${totalSec ? totalSec.toFixed(1)+'s' : '—'} · ${p.data.data_load_pct != null ? p.data.data_load_pct.toFixed(1)+'% data I/O' : ''} · Q:${p.data.quality||'—'}</td>
       </tr>`;
     }
     document.getElementById('b-training-table').innerHTML = trainHtml;
 
-    // Training loss curve
-    try {
-      const lr = await fetch(API+'/api/training/log');
-      const logData = await lr.json();
-      if (logData.steps && logData.steps.length > 0) drawLossCurve(logData.steps);
-    } catch(e) { console.log('No training log available'); }
+    // Training loss curves — draw all 3 pipelines
+    drawMultiLossCurve(d.loss_log_jsonl || [], d.loss_log_ndp || [], d.loss_log_ndp_crc || []);
 
-    // Quality table — show individual eval results
-    const allEvals = [...(d.eval_base||[]), ...(d.eval_a||[]), ...(d.eval_b||[]), ...(d.eval_b_crc||[])];
-    // Deduplicate by prompt
-    const seen = new Set();
-    const uniqueEvals = [];
-    for (const ev of allEvals) {
-      const key = ev.prompt?.substring(0,40);
-      if (!seen.has(key)) { seen.add(key); uniqueEvals.push(ev); }
+    // Loss curve description
+    const descEl = document.getElementById('loss-curve-desc');
+    if (descEl) {
+      const firstLoss = (d.loss_log_ndp||[{}])[0]?.loss;
+      const lastLoss = (d.loss_log_ndp||[{}]).slice(-1)[0]?.loss;
+      if (firstLoss && lastLoss) {
+        const reduction = ((1 - lastLoss/firstLoss) * 100).toFixed(0);
+        descEl.textContent = `JSONL (blue) vs NDP (purple) vs NDP+CRC (green). NDP loss: ${firstLoss.toFixed(2)} → ${lastLoss.toFixed(4)} (${reduction}% reduction).`;
+      }
     }
+
+    // Quality table — show eval results per pipeline with comparison columns
+    const evalA = d.eval_a || [];
+    const evalB = d.eval_b || [];
+    const evalBC = d.eval_b_crc || [];
+    const maxLen = Math.max(evalA.length, evalB.length, evalBC.length);
     let qualHtml = '';
-    for (const ev of uniqueEvals) {
-      const isBest = ev.quality >= 1.0;
-      const preview = (ev.response_preview || '').substring(0,80).replace(/\n/g,' ');
+    for (let i = 0; i < maxLen; i++) {
+      const ea = evalA[i] || {};
+      const eb = evalB[i] || {};
+      const ec = evalBC[i] || {};
+      const prompt = ea.prompt || eb.prompt || ec.prompt || '';
+      const bestQ = Math.max(ea.quality||0, eb.quality||0, ec.quality||0);
       qualHtml += `<tr>
-        <td style="font-size:0.85em;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(ev.prompt||'')}">${escHtml(ev.prompt||'')}</td>
-        <td style="${isBest?'color:var(--green);font-weight:700':''}">${ev.quality?.toFixed(2) || '—'}</td>
-        <td>${ev.tokens || '—'}</td>
-        <td>${ev.time?.toFixed(1) || '—'}s</td>
-        <td style="font-size:0.78em;color:var(--muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(preview)}">${escHtml(preview)}</td>
+        <td style="font-size:0.85em;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(prompt)}">${escHtml(prompt)}</td>
+        <td>${(ea.quality||0).toFixed(2)}</td>
+        <td>${(eb.quality||0).toFixed(2)}</td>
+        <td style="${(ec.quality||0)>=bestQ?greenStyle:''}">${(ec.quality||0).toFixed(2)}</td>
+        <td>${ec.tokens||eb.tokens||ea.tokens||'—'}</td>
       </tr>`;
     }
-    document.getElementById('b-quality-table').innerHTML = qualHtml;
+    // Update quality table headers
+    const qualTable = document.getElementById('b-quality-table');
+    if (qualTable) {
+      const thead = qualTable.closest('table')?.querySelector('thead');
+      if (thead) thead.innerHTML = '<tr><th>Prompt</th><th>JSONL</th><th>NDP</th><th>NDP+CRC</th><th>Tokens</th></tr>';
+      qualTable.innerHTML = qualHtml;
+      // Add averages row
+      const avgA = evalA.length ? (evalA.reduce((s,e)=>s+(e.quality||0),0)/evalA.length) : 0;
+      const avgB = evalB.length ? (evalB.reduce((s,e)=>s+(e.quality||0),0)/evalB.length) : 0;
+      const avgC = evalBC.length ? (evalBC.reduce((s,e)=>s+(e.quality||0),0)/evalBC.length) : 0;
+      if (maxLen > 0) {
+        qualTable.innerHTML += `<tr style="border-top:2px solid var(--border);font-weight:700">
+          <td>Average</td><td>${avgA.toFixed(3)}</td><td>${avgB.toFixed(3)}</td>
+          <td style="${greenStyle}">${avgC.toFixed(3)}</td><td>—</td></tr>`;
+      }
+    }
 
-    // Per-category breakdown - hide if no category data
+    // Hide categories section
     const catDiv = document.getElementById('b-categories');
     if (catDiv) catDiv.parentElement.style.display = 'none';
+
+    // Also populate dashboard
+    populateDashboardBenchmarks(d);
 
   } catch(e) {
     console.error(e);
@@ -1539,74 +1608,131 @@ async function loadBenchmarkResults() {
   }
 }
 
-function drawLossCurve(steps) {
+function populateDashboardBenchmarks(d) {
+  const sum = d.summary || {};
+  const dlA = d.data_loading_a || {};
+  const dlB = d.data_loading_b || {};
+  const tA = d.training_a || {};
+  const tB = d.training_b || {};
+  const tBC = d.training_b_crc || {};
+
+  // Normalize old field names
+  for (const t of [tA, tB, tBC]) {
+    if (!t.tokens_per_sec && t.throughput_tokens_sec) t.tokens_per_sec = t.throughput_tokens_sec;
+    if (t.final_loss == null && t.loss != null) t.final_loss = t.loss;
+  }
+
+  const ndpFasterLoad = (dlB.samples_per_sec || 0) > (dlA.samples_per_sec || 0);
+  const loadSpeedupVal = sum.data_loading_speedup || (ndpFasterLoad
+    ? (dlB.samples_per_sec / (dlA.samples_per_sec || 1))
+    : (dlA.samples_per_sec / (dlB.samples_per_sec || 1)));
+  const tokenSpeedupVal = sum.token_loading_speedup || 0;
+  const trainSpeedup = sum.training_speedup || 0;
+
+  const el = (id) => document.getElementById(id);
+  if (el('dash-load-speed')) el('dash-load-speed').textContent = loadSpeedupVal.toFixed(1) + '×';
+  if (el('dash-token-speed')) el('dash-token-speed').textContent = tokenSpeedupVal.toFixed(1) + '×';
+  if (el('dash-train-steps')) el('dash-train-steps').textContent = (sum.training_steps || tA.steps || 200).toLocaleString();
+  if (el('dash-quality')) el('dash-quality').textContent = (sum.quality_ndp_crc_drop || tBC.quality || 0).toFixed(3);
+
+  const fmtN = (v) => v ? v.toLocaleString(undefined,{maximumFractionDigits:0}) : '—';
+  const gs = 'color:var(--green);font-weight:700';
+  const tbl = el('dash-bench-table');
+  if (tbl) {
+    tbl.innerHTML =
+      `<tr><td>Data Samples/sec</td><td>${fmtN(dlA.samples_per_sec)}</td><td style="${gs}">${fmtN(dlB.samples_per_sec)}</td><td style="${gs}">${loadSpeedupVal.toFixed(1)}× faster</td></tr>`+
+      `<tr><td>Data Tokens/sec</td><td>${fmtN(dlA.tokens_per_sec)}</td><td style="${gs}">${fmtN(dlB.tokens_per_sec)}</td><td style="${gs}">${tokenSpeedupVal.toFixed(1)}× faster</td></tr>`+
+      `<tr><td>Train tok/s</td><td>${fmtN(tA.tokens_per_sec)}</td><td style="${gs}">${fmtN(tB.tokens_per_sec)}</td><td style="${gs}">${trainSpeedup?trainSpeedup.toFixed(2)+'×':''} speedup</td></tr>`+
+      `<tr><td>Final Loss</td><td>${tA.final_loss?.toFixed(4)||'—'}</td><td>${tB.final_loss?.toFixed(4)||'—'}</td><td style="${gs}">${tBC.final_loss?.toFixed(4)||'—'} (CRC)</td></tr>`+
+      `<tr><td>Quality</td><td>${(sum.quality_jsonl||tA.quality||0).toFixed(3)}</td><td>${(sum.quality_ndp||tB.quality||0).toFixed(3)}</td><td style="${gs}">${(sum.quality_ndp_crc_drop||tBC.quality||0).toFixed(3)}</td></tr>`;
+    // Update card title with example count
+    const card = el('dash-bench-card');
+    if (card) {
+      const h3 = card.querySelector('h3');
+      const p = card.querySelector('p');
+      if (h3) h3.textContent = `Real Benchmark Results (${(d.config?.gpu||'RTX 3090').replace('NVIDIA ','')}, ${(sum.dataset_examples||50000).toLocaleString()} Examples)`;
+      if (p) p.textContent = `Trained ${sum.training_steps||200} steps × 3 pipelines — ${d.config?.dataset || 'CodeFeedback + Magicoder + Alpaca'}`;
+    }
+  }
+}
+
+function drawMultiLossCurve(jsonlLog, ndpLog, crcLog) {
   const canvas = document.getElementById('loss-curve-canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
-  const pad = {t:20, r:20, b:40, l:60};
+  const pad = {t:25, r:120, b:40, l:60};
   const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
 
-  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0a0e17';
+  ctx.fillStyle = '#0a0e17';
   ctx.fillRect(0, 0, W, H);
 
-  if (!steps.length) return;
+  const allSteps = [...jsonlLog, ...ndpLog, ...crcLog];
+  if (!allSteps.length) return;
 
-  const maxStep = steps[steps.length-1].step;
-  const losses = steps.map(s => s.loss);
-  const maxLoss = Math.max(...losses) * 1.05;
-  const minLoss = Math.min(...losses) * 0.95;
+  const maxStep = Math.max(...allSteps.map(s => s.step));
+  const allLosses = allSteps.map(s => s.loss);
+  const maxLoss = Math.max(...allLosses) * 1.05;
+  const minLoss = Math.min(...allLosses) * 0.95;
+  const range = maxLoss - minLoss || 1;
 
   // Grid
   ctx.strokeStyle = 'rgba(255,255,255,0.06)';
   ctx.lineWidth = 1;
   for (let i = 0; i <= 5; i++) {
     const y = pad.t + (plotH * i / 5);
-    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W-pad.r, y); ctx.stroke();
-  }
-  for (let i = 0; i <= 4; i++) {
-    const x = pad.l + (plotW * i / 4);
-    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H-pad.b); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l+plotW, y); ctx.stroke();
   }
 
-  // Loss line
-  ctx.strokeStyle = '#6366f1';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  for (let i = 0; i < steps.length; i++) {
-    const x = pad.l + (steps[i].step / maxStep) * plotW;
-    const y = pad.t + ((maxLoss - steps[i].loss) / (maxLoss - minLoss)) * plotH;
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
+  // Draw a line for each pipeline
+  const lines = [
+    {data: jsonlLog, color: '#3b82f6', label: 'JSONL'},
+    {data: ndpLog, color: '#a855f7', label: 'NDP'},
+    {data: crcLog, color: '#22c55e', label: 'NDP+CRC'},
+  ];
 
-  // Labels
+  for (const line of lines) {
+    if (!line.data.length) continue;
+    ctx.strokeStyle = line.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < line.data.length; i++) {
+      const x = pad.l + (line.data[i].step / maxStep) * plotW;
+      const y = pad.t + ((maxLoss - line.data[i].loss) / range) * plotH;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // Axis labels
   ctx.fillStyle = 'rgba(255,255,255,0.5)';
   ctx.font = '11px monospace';
   ctx.textAlign = 'right';
   for (let i = 0; i <= 5; i++) {
-    const val = maxLoss - (maxLoss - minLoss) * i / 5;
+    const val = maxLoss - range * i / 5;
     ctx.fillText(val.toFixed(2), pad.l - 5, pad.t + plotH * i / 5 + 4);
   }
   ctx.textAlign = 'center';
   for (let i = 0; i <= 4; i++) {
-    const val = Math.round(maxStep * i / 4);
-    ctx.fillText(val.toString(), pad.l + plotW * i / 4, H - pad.b + 18);
+    ctx.fillText(Math.round(maxStep * i / 4).toString(), pad.l + plotW * i / 4, H - pad.b + 18);
   }
-  ctx.fillText('Step', W / 2, H - 5);
-  ctx.save(); ctx.translate(12, H / 2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('Step', pad.l + plotW/2, H - 5);
+  ctx.save(); ctx.translate(12, pad.t + plotH/2); ctx.rotate(-Math.PI/2);
   ctx.fillText('Loss', 0, 0); ctx.restore();
 
-  // Start/end annotations
-  ctx.fillStyle = '#ef4444';
-  ctx.font = 'bold 12px monospace';
-  ctx.textAlign = 'left';
-  const sy = pad.t + ((maxLoss - losses[0]) / (maxLoss - minLoss)) * plotH;
-  ctx.fillText(losses[0].toFixed(2), pad.l + 8, sy - 8);
-  ctx.fillStyle = '#22c55e';
-  ctx.textAlign = 'right';
-  const ey = pad.t + ((maxLoss - losses[losses.length-1]) / (maxLoss - minLoss)) * plotH;
-  ctx.fillText(losses[losses.length-1].toFixed(4), W - pad.r - 5, ey - 8);
+  // Legend
+  let ly = pad.t + 10;
+  for (const line of lines) {
+    if (!line.data.length) continue;
+    const finalLoss = line.data[line.data.length-1].loss;
+    ctx.fillStyle = line.color;
+    ctx.fillRect(pad.l + plotW + 10, ly, 12, 3);
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.font = '11px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${line.label}: ${finalLoss.toFixed(4)}`, pad.l + plotW + 26, ly + 5);
+    ly += 20;
+  }
 }
 
 // ── Neural Router Functions ──

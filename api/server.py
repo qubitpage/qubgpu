@@ -102,6 +102,20 @@ async def auto_load_model():
     if base_path.exists() and adapter_path.exists():
         def do_load():
             try:
+                # Check if another GPU-heavy process is running (benchmark, training)
+                import subprocess as sp
+                try:
+                    r = sp.run(["nvidia-smi", "--query-compute-apps=pid,used_memory",
+                                "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=5)
+                    for line in r.stdout.strip().split('\n'):
+                        if line.strip():
+                            parts = line.split(',')
+                            if len(parts) >= 2 and int(parts[1].strip()) > 2000:
+                                print(f"Auto-load skipped: another GPU process using {parts[1].strip()}MB VRAM")
+                                return
+                except Exception:
+                    pass
+
                 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
                 from peft import PeftModel
                 model_state["loading"] = True
@@ -496,8 +510,14 @@ def _run_training(
                 messages.append({"role": "assistant", "content": ex["output"]})
                 try:
                     ids = self.tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=False)
+                    if hasattr(ids, 'input_ids'):
+                        ids = ids.input_ids[0].tolist() if hasattr(ids.input_ids[0], 'tolist') else list(ids.input_ids[0])
+                    elif hasattr(ids, 'tolist'):
+                        ids = ids.tolist()
+                    elif not isinstance(ids, list):
+                        ids = list(ids)
                 except Exception:
-                    text = ex["instruction"] + "\n" + ex["output"]
+                    text = ex.get("instruction", "") + "\n" + ex.get("output", "")
                     ids = self.tokenizer.encode(text)
                 ids = ids[:self.max_len]
                 pad_len = self.max_len - len(ids)
@@ -860,6 +880,7 @@ async def real_benchmark_results():
 @app.get("/api/training/log")
 async def training_log():
     """Return the training loss log for visualization."""
+    # First check for direct training log
     for p in [
         Path("/opt/qubgpu/logs/large_training.json"),
         Path(__file__).parent.parent / "logs" / "large_training.json",
@@ -867,6 +888,23 @@ async def training_log():
         if p.exists():
             with open(p) as f:
                 return json.load(f)
+    # Fall back to benchmark results which contain loss logs
+    for p in [
+        Path("/opt/qubgpu/benchmarks/real_benchmark_results.json"),
+        Path(__file__).parent.parent / "benchmarks" / "real_benchmark_results.json",
+    ]:
+        if p.exists():
+            with open(p) as f:
+                bench = json.load(f)
+            # Build a training log from benchmark data
+            loss_log = bench.get("loss_log_ndp", bench.get("loss_log_jsonl", []))
+            if loss_log:
+                return {
+                    "steps": loss_log,
+                    "total_steps": len(loss_log),
+                    "final_loss": loss_log[-1].get("loss") if loss_log else None,
+                    "training_time_sec": loss_log[-1].get("elapsed_sec") if loss_log else None,
+                }
     return {"error": "No training log found.", "steps": []}
 
 

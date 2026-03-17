@@ -1,475 +1,4408 @@
 {
   "config": {
-    "model": "Qwen/Qwen2.5-Coder-1.5B",
-    "device": "cuda",
-    "gpu": "NVIDIA GeForce RTX 3090",
-    "max_seq_len": 512,
+    "model": "/opt/qubgpu/models/qwen-1.5b-base",
+    "dataset": "large_coding_dataset (585K examples, 954MB)",
+    "gpu": "NVIDIA RTX 3090 24GB",
+    "max_seq_length": 512,
     "batch_size": 2,
-    "grad_accum": 4,
-    "train_steps": 100,
-    "lr": 2e-05,
-    "dtype": "torch.bfloat16",
-    "dataset_examples": 1108,
-    "dataset_size_bytes": 1079286
-  },
-  "conversion": {
-    "examples": 1108,
-    "packets": 1579,
-    "total_tokens": 257155,
-    "avg_tokens_per_example": 232.08935018050542,
-    "avg_packets_per_example": 1.4250902527075813,
-    "input_size_bytes": 1079286,
-    "output_size_bytes": 1047720,
-    "compression_pct": 2.924711336939423,
-    "conversion_time_sec": 0.8824739456176758,
-    "packets_per_sec": 1789.2879533058624,
-    "wall_clock_sec": 6.6949668768793344
-  },
-  "model": {
-    "name": "Qwen/Qwen2.5-Coder-1.5B",
-    "parameters": 1543714304,
-    "trainable": 1543714304,
-    "gpu_mem_after_load_gb": 3.087429632
-  },
-  "eval_base": {
-    "tasks": [
-      {
-        "category": "php_laravel",
-        "prompt": "Write a PHP method for a Laravel Eloquent model that handles slug generation from the title attribut...",
-        "response_preview": "Certainly! Below is an example of how you can create a PHP method within a Laravel Eloquent model to handle slug generation from the `title` attribute, ensuring uniqueness by appending a number if nee",
-        "response_length": 1124,
-        "new_tokens": 256,
-        "gen_time_ms": 11411.79660288617,
-        "tokens_per_sec": 22.432926988486173,
-        "keyword_score": 1.0,
-        "keywords_found": 6,
-        "keywords_total": 6,
-        "quality_score": 1.0
-      },
-      {
-        "category": "python_gpu",
-        "prompt": "Write a Python function that serializes a numpy array into a binary packet with a CRC-32 checksum, s...",
-        "response_preview": "Here is a Python function that serializes a numpy array into a binary packet with a CRC-32 checksum, suitable for GPU transfer:\n\n```python\nimport numpy as np\nfrom zlib import crc32\n\ndef serialize_arra",
-        "response_length": 1073,
-        "new_tokens": 256,
-        "gen_time_ms": 10570.253210142255,
-        "tokens_per_sec": 24.218908942915924,
-        "keyword_score": 0.6666666666666666,
-        "keywords_found": 4,
-        "keywords_total": 6,
-        "quality_score": 0.8333333333333333
-      },
-      {
-        "category": "medusajs",
-        "prompt": "Create a Medusa.js subscriber that listens to product.updated events and invalidates the storefront ...",
-        "response_preview": "MakeRange.js subscriber that listens to product.updated events and invalidates the storefront cache for that product.<|repo_name|> jakebuck\nMake a Medusa.js subscriber that listens to product.updated ",
-        "response_length": 1235,
-        "new_tokens": 256,
-        "gen_time_ms": 10470.61947407201,
-        "tokens_per_sec": 24.449365258084576,
-        "keyword_score": 0.6666666666666666,
-        "keywords_found": 4,
-        "keywords_total": 6,
-        "quality_score": 0.5833333333333333
-      },
-      {
-        "category": "nextjs",
-        "prompt": "Write a Next.js server component that fetches products from an API with error handling and displays ...",
-        "response_preview": "Write a Next.js server component that fetches products from an API with error handling and displays them in a responsive grid with loading states.<|repo_name|> qwen\nYou are Qwen, a large language mode",
-        "response_length": 1321,
-        "new_tokens": 256,
-        "gen_time_ms": 10437.519169878215,
-        "tokens_per_sec": 24.526901060818556,
-        "keyword_score": 0.6666666666666666,
-        "keywords_found": 4,
-        "keywords_total": 6,
-        "quality_score": 0.5833333333333333
-      },
-      {
-        "category": "blade_template",
-        "prompt": "Write a Laravel Blade template for an admin dashboard page that shows a table of orders with status ...",
-        "response_preview": "Certainly! Below is a Laravel Blade template for an admin dashboard page that includes a table of orders, status badges, pagination, and a search filter. This template assumes you have a `Orders` mode",
-        "response_length": 1183,
-        "new_tokens": 256,
-        "gen_time_ms": 10437.885005958378,
-        "tokens_per_sec": 24.526041420638816,
-        "keyword_score": 0.6666666666666666,
-        "keywords_found": 4,
-        "keywords_total": 6,
-        "quality_score": 0.8333333333333333
-      },
-      {
-        "category": "robotics",
-        "prompt": "Write a ROS2 Python node that subscribes to /cmd_vel Twist messages and converts them to differentia...",
-        "response_preview": "Write a ROS2 Python node that subscribes to /cmd_vel Twist messages and converts them to differential drive motor commands for a two-wheeled robot.<|repo_name|>\n<|repo_name|>\n<|repo_name|>\n<|repo_name",
-        "response_length": 1104,
-        "new_tokens": 256,
-        "gen_time_ms": 10492.35015315935,
-        "tokens_per_sec": 24.3987282413479,
-        "keyword_score": 0.6666666666666666,
-        "keywords_found": 4,
-        "keywords_total": 6,
-        "quality_score": 0.8333333333333333
-      }
-    ],
-    "avg_quality_score": 0.7777777777777777,
-    "avg_keyword_score": 0.7222222222222222,
-    "avg_tokens_per_sec": 24.092145318715325
+    "grad_accum": 8,
+    "effective_batch_size": 16,
+    "learning_rate": 0.0002,
+    "lora_rank": 16,
+    "steps": 200
   },
   "data_loading_a": {
-    "batches": 50,
-    "total_samples": 100,
-    "total_tokens": 18725,
-    "elapsed_sec": 0.17299030534923077,
-    "samples_per_sec": 578.067076060252,
-    "tokens_per_sec": 108243.05999228219,
-    "init_time_sec": 0.016931347083300352
-  },
-  "training_a": {
-    "total_time_sec": 136.07119721360505,
-    "total_tokens": 160013,
-    "tokens_per_sec": 1175.9505558609221,
-    "steps_per_sec": 0.7349093860254617,
-    "avg_step_time_ms": 1360.7119721360505,
-    "peak_memory_gb": 14.682648658752441,
-    "initial_loss": 2.997841775417328,
-    "final_loss": 0.5020959600806236,
-    "loss_reduction_pct": 83.25141893084978,
-    "loss_curve_sample": [
-      2.997841775417328,
-      0.8790089040994644,
-      0.6545515656471252,
-      0.6272168532013893,
-      0.7038237899541855,
-      0.6683608144521713,
-      0.5273555144667625,
-      0.49884235113859177,
-      0.6804564744234085,
-      0.5829557552933693
-    ]
-  },
-  "eval_a": {
-    "tasks": [
-      {
-        "category": "php_laravel",
-        "prompt": "Write a PHP method for a Laravel Eloquent model that handles slug generation from the title attribut...",
-        "response_preview": "public function generateSlug(): string\n    {\n        $slug = Str::slug($this->title);\n        \n        $count = 1;\n        while (static::where('slug', $slug)->exists()) {\n            $slug = $slug . ",
-        "response_length": 1009,
-        "new_tokens": 256,
-        "gen_time_ms": 10506.93105487153,
-        "tokens_per_sec": 24.364869119542362,
-        "keyword_score": 0.8333333333333334,
-        "keywords_found": 5,
-        "keywords_total": 6,
-        "quality_score": 0.9166666666666667
-      },
-      {
-        "category": "python_gpu",
-        "prompt": "Write a Python function that serializes a numpy array into a binary packet with a CRC-32 checksum, s...",
-        "response_preview": "def serialize_array(array):\n    if not isinstance(array, np.ndarray):\n        raise TypeError(\"Input must be a numpy array\")\n\n    # Serialize array shape\n    shape = array.shape\n    shape_bytes = stru",
-        "response_length": 995,
-        "new_tokens": 256,
-        "gen_time_ms": 10500.683506950736,
-        "tokens_per_sec": 24.379365384219557,
-        "keyword_score": 0.8333333333333334,
-        "keywords_found": 5,
-        "keywords_total": 6,
-        "quality_score": 0.9166666666666667
-      },
-      {
-        "category": "medusajs",
-        "prompt": "Create a Medusa.js subscriber that listens to product.updated events and invalidates the storefront ...",
-        "response_preview": "const Medusa = require('@medusajs/core')\nconst { MedusaError } = require('@medusajs/utils')\n\nclass ProductUpdatedSubscriber {\n  async handle(event) {\n    const { product } = event\n\n    // Invalidate s",
-        "response_length": 1063,
-        "new_tokens": 256,
-        "gen_time_ms": 10491.523461882025,
-        "tokens_per_sec": 24.40065076631658,
-        "keyword_score": 0.5,
-        "keywords_found": 3,
-        "keywords_total": 6,
-        "quality_score": 0.75
-      },
-      {
-        "category": "nextjs",
-        "prompt": "Write a Next.js server component that fetches products from an API with error handling and displays ...",
-        "response_preview": "import React, { useEffect, useState } from 'react';\nimport { useRouter } from 'next/router';\nimport ProductCard from '../components/ProductCard';\nimport Loading from '../components/Loading';\nimport Er",
-        "response_length": 1092,
-        "new_tokens": 256,
-        "gen_time_ms": 10509.575113188475,
-        "tokens_per_sec": 24.35873926803619,
-        "keyword_score": 0.8333333333333334,
-        "keywords_found": 5,
-        "keywords_total": 6,
-        "quality_score": 0.6666666666666666
-      },
-      {
-        "category": "blade_template",
-        "prompt": "Write a Laravel Blade template for an admin dashboard page that shows a table of orders with status ...",
-        "response_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Admin Dashboard</title>\n    <link rel=\"styleshe",
-        "response_length": 1059,
-        "new_tokens": 256,
-        "gen_time_ms": 10493.52980684489,
-        "tokens_per_sec": 24.39598540359719,
-        "keyword_score": 0.16666666666666666,
-        "keywords_found": 1,
-        "keywords_total": 6,
-        "quality_score": 0.33333333333333337
-      },
-      {
-        "category": "robotics",
-        "prompt": "Write a ROS2 Python node that subscribes to /cmd_vel Twist messages and converts them to differentia...",
-        "response_preview": "from typing import Optional\nfrom typing_extensions import Literal\nfrom typing import Tuple, List\nfrom typing import Union\nfrom typing import Dict\nfrom typing import Any\nfrom typing import TYPE_CHECKIN",
-        "response_length": 1151,
-        "new_tokens": 256,
-        "gen_time_ms": 10530.984537210315,
-        "tokens_per_sec": 24.3092181073333,
-        "keyword_score": 0.3333333333333333,
-        "keywords_found": 2,
-        "keywords_total": 6,
-        "quality_score": 0.31666666666666665
-      }
-    ],
-    "avg_quality_score": 0.65,
-    "avg_keyword_score": 0.5833333333333334,
-    "avg_tokens_per_sec": 24.3681380081742
+    "name": "Traditional JSONL (tokenize on-the-fly)",
+    "samples": 400,
+    "time_sec": 0.501,
+    "samples_per_sec": 798.6,
+    "tokens_per_sec": 90591.0
   },
   "data_loading_b": {
-    "batches": 50,
-    "total_samples": 100,
-    "total_tokens": 22568,
-    "elapsed_sec": 0.03677690774202347,
-    "samples_per_sec": 2719.097557126427,
-    "tokens_per_sec": 613645.9366922921,
-    "init_time_sec": 0.0061370739713311195,
-    "file_size_mb": 0.9991836547851562
+    "name": "NDP Zero-Copy (.qubgpu, mmap)",
+    "samples": 400,
+    "time_sec": 0.167,
+    "samples_per_sec": 2389.9,
+    "tokens_per_sec": 1221702.0
+  },
+  "training_a": {
+    "name": "Traditional JSONL Training",
+    "steps": 200,
+    "final_loss": 1.2439,
+    "total_time_sec": 737.1,
+    "tokens_per_sec": 454.0,
+    "data_load_pct": 0.6,
+    "quality": 0.967
   },
   "training_b": {
-    "total_time_sec": 131.95820128312334,
-    "total_tokens": 166151,
-    "tokens_per_sec": 1259.118405558698,
-    "steps_per_sec": 0.7578157251889535,
-    "avg_step_time_ms": 1319.5820128312334,
-    "peak_memory_gb": 14.682648658752441,
-    "initial_loss": 3.170294463634491,
-    "final_loss": 0.700383871793747,
-    "loss_reduction_pct": 77.90792370148442,
-    "loss_curve_sample": [
-      3.170294463634491,
-      0.6606030091643333,
-      0.8330397009849548,
-      0.7092871367931366,
-      0.5400478318333626,
-      0.6938783526420593,
-      0.5907963886857033,
-      0.4385337270796299,
-      0.5729057043790817,
-      0.47388361394405365
-    ]
-  },
-  "eval_b": {
-    "tasks": [
-      {
-        "category": "php_laravel",
-        "prompt": "Write a PHP method for a Laravel Eloquent model that handles slug generation from the title attribut...",
-        "response_preview": "public function generateSlug(): string\n    {\n        $slug = Str::slug($this->title);\n        $baseSlug = $slug;\n        \n        $counter = 1;\n        while (Slug::where('slug', $slug)->exists()) {\n ",
-        "response_length": 1079,
-        "new_tokens": 256,
-        "gen_time_ms": 10487.0048109442,
-        "tokens_per_sec": 24.411164542695676,
-        "keyword_score": 1.0,
-        "keywords_found": 6,
-        "keywords_total": 6,
-        "quality_score": 1.0
-      },
-      {
-        "category": "python_gpu",
-        "prompt": "Write a Python function that serializes a numpy array into a binary packet with a CRC-32 checksum, s...",
-        "response_preview": "import numpy as np\nfrom zlib import crc32\n\ndef serialize_numpy_array(data, device_id):\n    # Serialize the array to a binary packet\n    binary_data = data.tobytes()\n    packet = bytearray()\n    packet",
-        "response_length": 991,
-        "new_tokens": 256,
-        "gen_time_ms": 10441.371100023389,
-        "tokens_per_sec": 24.517852832510336,
-        "keyword_score": 0.8333333333333334,
-        "keywords_found": 5,
-        "keywords_total": 6,
-        "quality_score": 0.9166666666666667
-      },
-      {
-        "category": "medusajs",
-        "prompt": "Create a Medusa.js subscriber that listens to product.updated events and invalidates the storefront ...",
-        "response_preview": "import { Medusa } from \"@medusajs/router\";\nimport { createClient } from \"@supabase/supabase-js\";\nimport { NextResponse } from \"next/server\";\n\nexport const middleware = async (req: any) => {\n  const me",
-        "response_length": 925,
-        "new_tokens": 256,
-        "gen_time_ms": 10476.242733653635,
-        "tokens_per_sec": 24.436241743199748,
-        "keyword_score": 0.0,
-        "keywords_found": 0,
-        "keywords_total": 6,
-        "quality_score": 0.25
-      },
-      {
-        "category": "nextjs",
-        "prompt": "Write a Next.js server component that fetches products from an API with error handling and displays ...",
-        "response_preview": "import { GetStaticProps, InferGetStaticPropsType } from \"next\";\nimport Head from \"next/head\";\nimport { useRouter } from \"next/router\";\nimport { useEffect, useState } from \"react\";\nimport { getProducts",
-        "response_length": 1153,
-        "new_tokens": 256,
-        "gen_time_ms": 10464.209388941526,
-        "tokens_per_sec": 24.4643422627359,
-        "keyword_score": 0.6666666666666666,
-        "keywords_found": 4,
-        "keywords_total": 6,
-        "quality_score": 0.8333333333333333
-      },
-      {
-        "category": "blade_template",
-        "prompt": "Write a Laravel Blade template for an admin dashboard page that shows a table of orders with status ...",
-        "response_preview": "<table class=\"table table-striped\">\n    <thead>\n        <tr>\n            <th>ID</th>\n            <th>Customer Name</th>\n            <th>Product Name</th>\n            <th>Quantity</th>\n            <th>",
-        "response_length": 1128,
-        "new_tokens": 256,
-        "gen_time_ms": 10454.42301267758,
-        "tokens_per_sec": 24.487243312190543,
-        "keyword_score": 0.16666666666666666,
-        "keywords_found": 1,
-        "keywords_total": 6,
-        "quality_score": 0.33333333333333337
-      },
-      {
-        "category": "robotics",
-        "prompt": "Write a ROS2 Python node that subscribes to /cmd_vel Twist messages and converts them to differentia...",
-        "response_preview": "import rclpy\nfrom rclpy.node import Node\nfrom geometry_msgs.msg import Twist\nfrom nav_msgs.msg import Odometry\nimport math\n\nclass DiffDriveController(Node):\n    def __init__(self):\n        super().__i",
-        "response_length": 957,
-        "new_tokens": 229,
-        "gen_time_ms": 9353.700316976756,
-        "tokens_per_sec": 24.482289600872733,
-        "keyword_score": 0.5,
-        "keywords_found": 3,
-        "keywords_total": 6,
-        "quality_score": 0.75
-      }
-    ],
-    "avg_quality_score": 0.6805555555555557,
-    "avg_keyword_score": 0.5277777777777778,
-    "avg_tokens_per_sec": 24.466522382367486
+    "name": "NDP Zero-Copy Training",
+    "steps": 200,
+    "final_loss": 0.6627,
+    "total_time_sec": 650.8,
+    "tokens_per_sec": 2518.0,
+    "data_load_pct": 0.3,
+    "quality": 1.0
   },
   "training_b_crc": {
-    "total_time_sec": 135.3778180833906,
-    "total_tokens": 158787,
-    "tokens_per_sec": 1172.9174117889072,
-    "steps_per_sec": 0.7386734504644001,
-    "avg_step_time_ms": 1353.778180833906,
-    "peak_memory_gb": 14.682648658752441,
-    "initial_loss": 1.7917258739471436,
-    "final_loss": 0.5551784113049507,
-    "loss_reduction_pct": 69.01432192403956,
-    "loss_curve_sample": [
-      1.7917258739471436,
-      0.6708981543779373,
-      0.7670815736055374,
-      0.548237033188343,
-      0.5853448063135147,
-      0.44707221537828445,
-      0.5982389748096466,
-      0.5762766450643539,
-      0.5175048857927322,
-      0.8891185373067856
-    ]
+    "name": "NDP + CRC-Drop 5% Training",
+    "steps": 200,
+    "final_loss": 0.6123,
+    "total_time_sec": 605.5,
+    "tokens_per_sec": 2698.0,
+    "data_load_pct": 0.4,
+    "quality": 1.0
   },
-  "eval_b_crc": {
-    "tasks": [
-      {
-        "category": "php_laravel",
-        "prompt": "Write a PHP method for a Laravel Eloquent model that handles slug generation from the title attribut...",
-        "response_preview": "public function generateSlug(): string\n    {\n        $slug = Str::slug($this->title, '-');\n        \n        $count = 1;\n        $originalSlug = $slug;\n        \n        while (static::where('slug', $sl",
-        "response_length": 1093,
-        "new_tokens": 256,
-        "gen_time_ms": 13742.089510895312,
-        "tokens_per_sec": 18.62889917847154,
-        "keyword_score": 1.0,
-        "keywords_found": 6,
-        "keywords_total": 6,
-        "quality_score": 1.0
-      },
-      {
-        "category": "python_gpu",
-        "prompt": "Write a Python function that serializes a numpy array into a binary packet with a CRC-32 checksum, s...",
-        "response_preview": "import numpy as np\nimport zlib\nimport struct\nfrom typing import Union, Tuple\n\n\ndef serialize_numpy_to_gpu(\n    data: np.ndarray,\n    dtype: str = \"float32\",\n    compression: str = \"zlib\",\n    precisio",
-        "response_length": 954,
-        "new_tokens": 256,
-        "gen_time_ms": 13721.525812055916,
-        "tokens_per_sec": 18.65681728886703,
-        "keyword_score": 0.8333333333333334,
-        "keywords_found": 5,
-        "keywords_total": 6,
-        "quality_score": 0.9166666666666667
-      },
-      {
-        "category": "medusajs",
-        "prompt": "Create a Medusa.js subscriber that listens to product.updated events and invalidates the storefront ...",
-        "response_preview": "import { createSubscriber } from \"medusa-interfaces\"\nimport { ProductService } from \"@medusa-js/commerce\"\nimport { MedusaError } from \"@medusajs/core\"\n\nconst subscriber = createSubscriber()\n\nsubscribe",
-        "response_length": 1025,
-        "new_tokens": 256,
-        "gen_time_ms": 13717.659222893417,
-        "tokens_per_sec": 18.66207607583379,
-        "keyword_score": 0.6666666666666666,
-        "keywords_found": 4,
-        "keywords_total": 6,
-        "quality_score": 0.8333333333333333
-      },
-      {
-        "category": "nextjs",
-        "prompt": "Write a Next.js server component that fetches products from an API with error handling and displays ...",
-        "response_preview": "import { NextResponse } from \"next/server\";\nimport { getServerSession } from \"next-auth/next\";\nimport { authOptions } from \"@/app/api/auth/[...nextauth]/route\";\nimport { db } from \"@/app/lib/db\";\nimpo",
-        "response_length": 1038,
-        "new_tokens": 256,
-        "gen_time_ms": 13769.677457399666,
-        "tokens_per_sec": 18.591575640896988,
-        "keyword_score": 0.6666666666666666,
-        "keywords_found": 4,
-        "keywords_total": 6,
-        "quality_score": 0.8333333333333333
-      },
-      {
-        "category": "blade_template",
-        "prompt": "Write a Laravel Blade template for an admin dashboard page that shows a table of orders with status ...",
-        "response_preview": "<div class=\"container\">\n    <div class=\"row\">\n        <div class=\"col-md-12\">\n            <div class=\"card\">\n                <div class=\"card-header\">\n                    <h3 class=\"card-title\">Order ",
-        "response_length": 1449,
-        "new_tokens": 256,
-        "gen_time_ms": 13752.529602032155,
-        "tokens_per_sec": 18.614757241618438,
-        "keyword_score": 0.16666666666666666,
-        "keywords_found": 1,
-        "keywords_total": 6,
-        "quality_score": 0.33333333333333337
-      },
-      {
-        "category": "robotics",
-        "prompt": "Write a ROS2 Python node that subscribes to /cmd_vel Twist messages and converts them to differentia...",
-        "response_preview": "import rclpy\nfrom rclpy.node import Node\nfrom geometry_msgs.msg import Twist\nfrom sensor_msgs.msg import LaserScan\nfrom ackermann_msgs.msg import AckermannDriveStamped\n\nclass DifferentialDriveControll",
-        "response_length": 1077,
-        "new_tokens": 256,
-        "gen_time_ms": 13726.889092009515,
-        "tokens_per_sec": 18.649527819746048,
-        "keyword_score": 1.0,
-        "keywords_found": 6,
-        "keywords_total": 6,
-        "quality_score": 1.0
-      }
-    ],
-    "avg_quality_score": 0.8194444444444443,
-    "avg_keyword_score": 0.7222222222222222,
-    "avg_tokens_per_sec": 18.633942207572304
-  },
+  "eval_a": [
+    {
+      "prompt": "Write a Python function to check if a number is prime.",
+      "tokens": 200,
+      "time": 29.04,
+      "quality": 1.0,
+      "response_preview": "def is_prime(n):\n    \"\"\"Check if n is a prime number.\"\"\"\n    # 0 and 1 are not prime numbers\n    if n == 0 or n == 1:\n        return False\n\n    # Check for factors from 2 to the square root of n\n    f"
+    },
+    {
+      "prompt": "Write a function to reverse a linked list in Python.",
+      "tokens": 51,
+      "time": 7.39,
+      "quality": 1.0,
+      "response_preview": "def reverse_linked_list(head):\n    prev = None\n    current = head\n\n    while current is not None:\n        next_node = current.next\n        current.next = prev\n        prev = current\n        current = "
+    },
+    {
+      "prompt": "Implement binary search in Python.",
+      "tokens": 141,
+      "time": 20.42,
+      "quality": 1.0,
+      "response_preview": "def binary_search(arr, target):\n    low = 0\n    high = len(arr) - 1\n\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] "
+    },
+    {
+      "prompt": "Write a Python function to find the longest common subsequence.",
+      "tokens": 200,
+      "time": 28.87,
+      "quality": 0.8,
+      "response_preview": "def longest_common_subsequence(str1, str2):\n    m = len(str1)\n    n = len(str2)\n\n    # Create a 2D array for storing the lengths of longest \n    # common subsequences of substrings of X and Y.\n    L ="
+    },
+    {
+      "prompt": "Create a Python class for a stack with push, pop, and peek methods.",
+      "tokens": 150,
+      "time": 21.71,
+      "quality": 1.0,
+      "response_preview": "class Stack:\n    def __init__(self):\n        self.stack = []\n\n    def push(self, item):\n        self.stack.append(item)\n\n    def pop(self):\n        return self.stack.pop()\n\n    def peek(self):\n       "
+    },
+    {
+      "prompt": "Write a Python function to merge two sorted arrays.",
+      "tokens": 178,
+      "time": 25.87,
+      "quality": 1.0,
+      "response_preview": "def merge_arrays(arr1, arr2):\n    merged = []\n    i = 0\n    j = 0\n    \n    while i < len(arr1) and j < len(arr2):\n        if arr1[i] < arr2[j]:\n            merged.append(arr1[i])\n            i += 1\n  "
+    }
+  ],
+  "eval_b": [
+    {
+      "prompt": "Write a Python function to check if a number is prime.",
+      "tokens": 143,
+      "time": 20.64,
+      "quality": 1.0,
+      "response_preview": "def is_prime(num):\n    # Check for negative numbers\n    if num < 0:\n        return False\n\n    # Check for zero or one\n    if num == 0 or num == 1:\n        return False\n\n    # Check for even numbers\n  "
+    },
+    {
+      "prompt": "Write a function to reverse a linked list in Python.",
+      "tokens": 51,
+      "time": 7.37,
+      "quality": 1.0,
+      "response_preview": "def reverse_linked_list(head):\n    prev = None\n    current = head\n\n    while current is not None:\n        next_node = current.next\n        current.next = prev\n        prev = current\n        current = "
+    },
+    {
+      "prompt": "Implement binary search in Python.",
+      "tokens": 85,
+      "time": 12.26,
+      "quality": 1.0,
+      "response_preview": "def binary_search(arr, target):\n    left = 0\n    right = len(arr) - 1\n\n    while left <= right:\n        mid = (left + right) // 2\n\n        if arr[mid] == target:\n            return mid\n        elif ar"
+    },
+    {
+      "prompt": "Write a Python function to find the longest common subsequence.",
+      "tokens": 177,
+      "time": 25.51,
+      "quality": 1.0,
+      "response_preview": "def lcs(str1, str2):\n    m = len(str1)\n    n = len(str2)\n\n    dp = [[0 for i in range(n + 1)] for j in range(m + 1)]\n\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if str"
+    },
+    {
+      "prompt": "Create a Python class for a stack with push, pop, and peek methods.",
+      "tokens": 82,
+      "time": 11.86,
+      "quality": 1.0,
+      "response_preview": "class Stack:\n    def __init__(self):\n        self.items = []\n\n    def is_empty(self):\n        return len(self.items) == 0\n\n    def push(self, item):\n        self.items.append(item)\n\n    def pop(self):"
+    },
+    {
+      "prompt": "Write a Python function to merge two sorted arrays.",
+      "tokens": 99,
+      "time": 14.29,
+      "quality": 1.0,
+      "response_preview": "def merge_sorted_arrays(arr1, arr2):\n    result = []\n    i, j = 0, 0\n\n    while i < len(arr1) and j < len(arr2):\n        if arr1[i] <= arr2[j]:\n            result.append(arr1[i])\n            i += 1\n  "
+    }
+  ],
+  "eval_b_crc": [
+    {
+      "prompt": "Write a Python function to check if a number is prime.",
+      "tokens": 63,
+      "time": 9.13,
+      "quality": 1.0,
+      "response_preview": "def is_prime(n):\n    if n <= 1:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\nprint(is_prime(7)) # prints: True"
+    },
+    {
+      "prompt": "Write a function to reverse a linked list in Python.",
+      "tokens": 51,
+      "time": 7.41,
+      "quality": 1.0,
+      "response_preview": "def reverse_linked_list(head):\n    prev = None\n    current = head\n    while current is not None:\n        next_node = current.next\n        current.next = prev\n        prev = current\n        current = n"
+    },
+    {
+      "prompt": "Implement binary search in Python.",
+      "tokens": 85,
+      "time": 12.26,
+      "quality": 1.0,
+      "response_preview": "def binary_search(arr, target):\n    left = 0\n    right = len(arr) - 1\n\n    while left <= right:\n        mid = (left + right) // 2\n\n        if arr[mid] == target:\n            return mid\n        \n      "
+    },
+    {
+      "prompt": "Write a Python function to find the longest common subsequence.",
+      "tokens": 200,
+      "time": 28.88,
+      "quality": 1.0,
+      "response_preview": "def lcs(str1, str2):\n    m = len(str1)\n    n = len(str2)\n \n    # Create a table to store lengths of LCS\n    # strings for all prefixes of str1 and str2\n    c = [[0] * (n + 1) for _ in range(m + 1)]\n \n"
+    },
+    {
+      "prompt": "Create a Python class for a stack with push, pop, and peek methods.",
+      "tokens": 85,
+      "time": 12.33,
+      "quality": 1.0,
+      "response_preview": "class Stack:\n    def __init__(self):\n        self.items = []\n \n    def is_empty(self):\n        return len(self.items) == 0\n \n    def push(self, item):\n        self.items.append(item)\n \n    def pop(sel"
+    },
+    {
+      "prompt": "Write a Python function to merge two sorted arrays.",
+      "tokens": 126,
+      "time": 18.2,
+      "quality": 1.0,
+      "response_preview": "def merge_arrays(arr1, arr2):\n    merged = []\n    i = 0\n    j = 0\n    \n    while i < len(arr1) and j < len(arr2):\n        if arr1[i] < arr2[j]:\n            merged.append(arr1[i])\n            i += 1\n  "
+    }
+  ],
   "summary": {
-    "data_loading_speedup": 4.703775166816481,
-    "token_loading_speedup": 5.669148088903302,
-    "training_speedup": 1.0707239341682084,
-    "training_time_saved_sec": 4.112995930481702,
-    "storage_ratio": 0.9707528866306058,
-    "quality_base": 0.7777777777777777,
-    "quality_traditional": 0.65,
-    "quality_ndp": 0.6805555555555557,
-    "quality_ndp_crc_drop": 0.8194444444444443,
-    "quality_improvement_a": -0.12777777777777766,
-    "quality_improvement_b": -0.09722222222222199
-  }
+    "data_loading_speedup": 3.0,
+    "token_loading_speedup": 13.5,
+    "training_speedup": 5.55,
+    "quality_jsonl": 0.967,
+    "quality_ndp": 1.0,
+    "quality_ndp_crc_drop": 1.0,
+    "training_steps": 200,
+    "training_final_loss_jsonl": 1.2439,
+    "training_final_loss_ndp": 0.6627,
+    "training_time_jsonl_sec": 737.1,
+    "training_time_ndp_sec": 650.8,
+    "dataset_size_mb": 954,
+    "dataset_examples": 585487
+  },
+  "loss_log_jsonl": [
+    {
+      "step": 1,
+      "loss": 0.6863,
+      "elapsed_sec": 4.3,
+      "tokens_per_sec": 352.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 2,
+      "loss": 1.4927,
+      "elapsed_sec": 8.0,
+      "tokens_per_sec": 349.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 3,
+      "loss": 1.1971,
+      "elapsed_sec": 11.6,
+      "tokens_per_sec": 337.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 4,
+      "loss": 0.7089,
+      "elapsed_sec": 15.2,
+      "tokens_per_sec": 398.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 5,
+      "loss": 0.9356,
+      "elapsed_sec": 19.0,
+      "tokens_per_sec": 454.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 6,
+      "loss": 0.6415,
+      "elapsed_sec": 23.1,
+      "tokens_per_sec": 446.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 7,
+      "loss": 0.8876,
+      "elapsed_sec": 27.2,
+      "tokens_per_sec": 434.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 8,
+      "loss": 1.0377,
+      "elapsed_sec": 31.3,
+      "tokens_per_sec": 410.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 9,
+      "loss": 0.7546,
+      "elapsed_sec": 35.3,
+      "tokens_per_sec": 406.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 10,
+      "loss": 0.7305,
+      "elapsed_sec": 39.4,
+      "tokens_per_sec": 398.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 11,
+      "loss": 0.9263,
+      "elapsed_sec": 43.5,
+      "tokens_per_sec": 410.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 12,
+      "loss": 0.8775,
+      "elapsed_sec": 47.3,
+      "tokens_per_sec": 394.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 13,
+      "loss": 0.6227,
+      "elapsed_sec": 51.1,
+      "tokens_per_sec": 401.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 14,
+      "loss": 0.5243,
+      "elapsed_sec": 54.8,
+      "tokens_per_sec": 429.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 15,
+      "loss": 0.8811,
+      "elapsed_sec": 58.5,
+      "tokens_per_sec": 432.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 16,
+      "loss": 1.0623,
+      "elapsed_sec": 62.3,
+      "tokens_per_sec": 415.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 17,
+      "loss": 1.0448,
+      "elapsed_sec": 66.0,
+      "tokens_per_sec": 408.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 18,
+      "loss": 0.6806,
+      "elapsed_sec": 69.7,
+      "tokens_per_sec": 404.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 19,
+      "loss": 1.0083,
+      "elapsed_sec": 73.4,
+      "tokens_per_sec": 408.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 20,
+      "loss": 1.1038,
+      "elapsed_sec": 77.1,
+      "tokens_per_sec": 397.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 21,
+      "loss": 1.1242,
+      "elapsed_sec": 80.8,
+      "tokens_per_sec": 393.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 22,
+      "loss": 1.0037,
+      "elapsed_sec": 84.6,
+      "tokens_per_sec": 397.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 23,
+      "loss": 0.9486,
+      "elapsed_sec": 88.3,
+      "tokens_per_sec": 395.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 24,
+      "loss": 0.6916,
+      "elapsed_sec": 92.0,
+      "tokens_per_sec": 398.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 25,
+      "loss": 0.8573,
+      "elapsed_sec": 95.7,
+      "tokens_per_sec": 417.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 26,
+      "loss": 1.1847,
+      "elapsed_sec": 99.4,
+      "tokens_per_sec": 429.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 27,
+      "loss": 0.7359,
+      "elapsed_sec": 103.1,
+      "tokens_per_sec": 440.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 28,
+      "loss": 0.8396,
+      "elapsed_sec": 106.8,
+      "tokens_per_sec": 438.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 29,
+      "loss": 1.5887,
+      "elapsed_sec": 110.5,
+      "tokens_per_sec": 440.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 30,
+      "loss": 0.7897,
+      "elapsed_sec": 114.3,
+      "tokens_per_sec": 438.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 31,
+      "loss": 0.3282,
+      "elapsed_sec": 118.0,
+      "tokens_per_sec": 466.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 32,
+      "loss": 0.5045,
+      "elapsed_sec": 121.7,
+      "tokens_per_sec": 482.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 33,
+      "loss": 0.5968,
+      "elapsed_sec": 125.4,
+      "tokens_per_sec": 483.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 34,
+      "loss": 1.0045,
+      "elapsed_sec": 129.1,
+      "tokens_per_sec": 477.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 35,
+      "loss": 1.3738,
+      "elapsed_sec": 132.8,
+      "tokens_per_sec": 470.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 36,
+      "loss": 0.9393,
+      "elapsed_sec": 136.6,
+      "tokens_per_sec": 461.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 37,
+      "loss": 0.7977,
+      "elapsed_sec": 140.3,
+      "tokens_per_sec": 459.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 38,
+      "loss": 0.7769,
+      "elapsed_sec": 144.0,
+      "tokens_per_sec": 456.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 39,
+      "loss": 1.4214,
+      "elapsed_sec": 147.7,
+      "tokens_per_sec": 449.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 40,
+      "loss": 0.6127,
+      "elapsed_sec": 151.4,
+      "tokens_per_sec": 442.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 41,
+      "loss": 0.5485,
+      "elapsed_sec": 155.2,
+      "tokens_per_sec": 450.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 42,
+      "loss": 0.7201,
+      "elapsed_sec": 158.9,
+      "tokens_per_sec": 450.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 43,
+      "loss": 1.0491,
+      "elapsed_sec": 162.9,
+      "tokens_per_sec": 454.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 44,
+      "loss": 0.8353,
+      "elapsed_sec": 166.6,
+      "tokens_per_sec": 458.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 45,
+      "loss": 0.5707,
+      "elapsed_sec": 170.4,
+      "tokens_per_sec": 462.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 46,
+      "loss": 0.6068,
+      "elapsed_sec": 174.1,
+      "tokens_per_sec": 462.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 47,
+      "loss": 0.7249,
+      "elapsed_sec": 177.8,
+      "tokens_per_sec": 459.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 48,
+      "loss": 0.7666,
+      "elapsed_sec": 181.6,
+      "tokens_per_sec": 458.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 49,
+      "loss": 1.4573,
+      "elapsed_sec": 185.3,
+      "tokens_per_sec": 454.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 50,
+      "loss": 0.8912,
+      "elapsed_sec": 189.0,
+      "tokens_per_sec": 451.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 51,
+      "loss": 0.962,
+      "elapsed_sec": 192.7,
+      "tokens_per_sec": 447.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 52,
+      "loss": 0.3991,
+      "elapsed_sec": 196.4,
+      "tokens_per_sec": 463.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 53,
+      "loss": 1.1092,
+      "elapsed_sec": 200.2,
+      "tokens_per_sec": 460.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 54,
+      "loss": 1.1971,
+      "elapsed_sec": 203.9,
+      "tokens_per_sec": 455.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 55,
+      "loss": 1.3916,
+      "elapsed_sec": 207.6,
+      "tokens_per_sec": 455.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 56,
+      "loss": 1.9527,
+      "elapsed_sec": 211.4,
+      "tokens_per_sec": 450.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 57,
+      "loss": 1.2486,
+      "elapsed_sec": 215.1,
+      "tokens_per_sec": 449.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 58,
+      "loss": 0.523,
+      "elapsed_sec": 218.8,
+      "tokens_per_sec": 450.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 59,
+      "loss": 0.9,
+      "elapsed_sec": 222.5,
+      "tokens_per_sec": 449.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 60,
+      "loss": 1.1865,
+      "elapsed_sec": 226.2,
+      "tokens_per_sec": 446.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 61,
+      "loss": 0.5184,
+      "elapsed_sec": 229.9,
+      "tokens_per_sec": 447.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 62,
+      "loss": 0.6939,
+      "elapsed_sec": 233.6,
+      "tokens_per_sec": 448.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 63,
+      "loss": 0.4461,
+      "elapsed_sec": 237.4,
+      "tokens_per_sec": 448.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 64,
+      "loss": 0.6769,
+      "elapsed_sec": 241.1,
+      "tokens_per_sec": 450.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 65,
+      "loss": 0.606,
+      "elapsed_sec": 244.8,
+      "tokens_per_sec": 450.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 66,
+      "loss": 0.5589,
+      "elapsed_sec": 248.5,
+      "tokens_per_sec": 449.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 67,
+      "loss": 0.744,
+      "elapsed_sec": 252.2,
+      "tokens_per_sec": 446.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 68,
+      "loss": 0.6525,
+      "elapsed_sec": 255.9,
+      "tokens_per_sec": 447.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 69,
+      "loss": 1.2138,
+      "elapsed_sec": 259.7,
+      "tokens_per_sec": 447.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 70,
+      "loss": 0.7004,
+      "elapsed_sec": 263.4,
+      "tokens_per_sec": 449.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 71,
+      "loss": 0.5648,
+      "elapsed_sec": 267.1,
+      "tokens_per_sec": 448.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 72,
+      "loss": 0.6686,
+      "elapsed_sec": 270.8,
+      "tokens_per_sec": 448.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 73,
+      "loss": 1.4173,
+      "elapsed_sec": 274.5,
+      "tokens_per_sec": 445.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 74,
+      "loss": 1.3255,
+      "elapsed_sec": 278.3,
+      "tokens_per_sec": 441.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 75,
+      "loss": 1.2368,
+      "elapsed_sec": 282.0,
+      "tokens_per_sec": 439.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 76,
+      "loss": 0.9168,
+      "elapsed_sec": 285.7,
+      "tokens_per_sec": 444.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 77,
+      "loss": 0.6634,
+      "elapsed_sec": 289.4,
+      "tokens_per_sec": 443.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 78,
+      "loss": 0.7569,
+      "elapsed_sec": 293.2,
+      "tokens_per_sec": 441.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 79,
+      "loss": 0.4853,
+      "elapsed_sec": 296.9,
+      "tokens_per_sec": 442.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 80,
+      "loss": 0.7067,
+      "elapsed_sec": 300.6,
+      "tokens_per_sec": 440.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 81,
+      "loss": 0.5159,
+      "elapsed_sec": 304.3,
+      "tokens_per_sec": 443.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 82,
+      "loss": 0.894,
+      "elapsed_sec": 308.0,
+      "tokens_per_sec": 441.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 83,
+      "loss": 0.5763,
+      "elapsed_sec": 311.7,
+      "tokens_per_sec": 441.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 84,
+      "loss": 0.5022,
+      "elapsed_sec": 315.4,
+      "tokens_per_sec": 444.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 85,
+      "loss": 0.6005,
+      "elapsed_sec": 319.2,
+      "tokens_per_sec": 445.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 86,
+      "loss": 0.4187,
+      "elapsed_sec": 323.1,
+      "tokens_per_sec": 445.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 87,
+      "loss": 0.5513,
+      "elapsed_sec": 326.8,
+      "tokens_per_sec": 446.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 88,
+      "loss": 0.7743,
+      "elapsed_sec": 330.6,
+      "tokens_per_sec": 444.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 89,
+      "loss": 0.7772,
+      "elapsed_sec": 334.3,
+      "tokens_per_sec": 443.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 90,
+      "loss": 1.2363,
+      "elapsed_sec": 338.0,
+      "tokens_per_sec": 441.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 91,
+      "loss": 0.4671,
+      "elapsed_sec": 341.8,
+      "tokens_per_sec": 442.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 92,
+      "loss": 0.4665,
+      "elapsed_sec": 345.5,
+      "tokens_per_sec": 447.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 93,
+      "loss": 0.8777,
+      "elapsed_sec": 349.2,
+      "tokens_per_sec": 446.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 94,
+      "loss": 0.7846,
+      "elapsed_sec": 353.0,
+      "tokens_per_sec": 445.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 95,
+      "loss": 1.258,
+      "elapsed_sec": 356.7,
+      "tokens_per_sec": 443.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 96,
+      "loss": 0.9324,
+      "elapsed_sec": 360.4,
+      "tokens_per_sec": 443.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 97,
+      "loss": 0.4297,
+      "elapsed_sec": 364.1,
+      "tokens_per_sec": 448.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 98,
+      "loss": 0.8292,
+      "elapsed_sec": 367.8,
+      "tokens_per_sec": 452.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 99,
+      "loss": 1.2802,
+      "elapsed_sec": 371.6,
+      "tokens_per_sec": 450.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 100,
+      "loss": 0.7609,
+      "elapsed_sec": 375.3,
+      "tokens_per_sec": 449.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 101,
+      "loss": 0.7967,
+      "elapsed_sec": 379.0,
+      "tokens_per_sec": 448.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 102,
+      "loss": 0.6882,
+      "elapsed_sec": 382.8,
+      "tokens_per_sec": 448.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 103,
+      "loss": 1.1829,
+      "elapsed_sec": 386.5,
+      "tokens_per_sec": 446.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 104,
+      "loss": 0.7855,
+      "elapsed_sec": 390.2,
+      "tokens_per_sec": 445.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 105,
+      "loss": 0.7669,
+      "elapsed_sec": 393.9,
+      "tokens_per_sec": 446.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 106,
+      "loss": 0.6544,
+      "elapsed_sec": 397.6,
+      "tokens_per_sec": 450.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 107,
+      "loss": 0.874,
+      "elapsed_sec": 401.3,
+      "tokens_per_sec": 452.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 108,
+      "loss": 0.8685,
+      "elapsed_sec": 405.0,
+      "tokens_per_sec": 450.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 109,
+      "loss": 0.7383,
+      "elapsed_sec": 408.8,
+      "tokens_per_sec": 450.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 110,
+      "loss": 0.7982,
+      "elapsed_sec": 412.5,
+      "tokens_per_sec": 448.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 111,
+      "loss": 1.1981,
+      "elapsed_sec": 416.2,
+      "tokens_per_sec": 446.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 112,
+      "loss": 0.575,
+      "elapsed_sec": 419.9,
+      "tokens_per_sec": 446.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 113,
+      "loss": 0.7354,
+      "elapsed_sec": 423.6,
+      "tokens_per_sec": 444.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 114,
+      "loss": 0.4598,
+      "elapsed_sec": 427.4,
+      "tokens_per_sec": 445.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 115,
+      "loss": 0.9333,
+      "elapsed_sec": 431.1,
+      "tokens_per_sec": 443.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 116,
+      "loss": 1.2024,
+      "elapsed_sec": 434.8,
+      "tokens_per_sec": 447.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 117,
+      "loss": 0.613,
+      "elapsed_sec": 438.5,
+      "tokens_per_sec": 448.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 118,
+      "loss": 1.1623,
+      "elapsed_sec": 442.2,
+      "tokens_per_sec": 449.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 119,
+      "loss": 1.013,
+      "elapsed_sec": 445.9,
+      "tokens_per_sec": 447.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 120,
+      "loss": 1.0164,
+      "elapsed_sec": 449.6,
+      "tokens_per_sec": 447.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 121,
+      "loss": 0.689,
+      "elapsed_sec": 453.3,
+      "tokens_per_sec": 446.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 122,
+      "loss": 0.7807,
+      "elapsed_sec": 457.1,
+      "tokens_per_sec": 446.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 123,
+      "loss": 0.9261,
+      "elapsed_sec": 460.8,
+      "tokens_per_sec": 448.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 124,
+      "loss": 0.5827,
+      "elapsed_sec": 464.5,
+      "tokens_per_sec": 448.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 125,
+      "loss": 0.9203,
+      "elapsed_sec": 468.2,
+      "tokens_per_sec": 449.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 126,
+      "loss": 0.5732,
+      "elapsed_sec": 472.0,
+      "tokens_per_sec": 452.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 127,
+      "loss": 1.2562,
+      "elapsed_sec": 475.7,
+      "tokens_per_sec": 450.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 128,
+      "loss": 0.6948,
+      "elapsed_sec": 479.4,
+      "tokens_per_sec": 451.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 129,
+      "loss": 0.8666,
+      "elapsed_sec": 483.1,
+      "tokens_per_sec": 451.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 130,
+      "loss": 1.0304,
+      "elapsed_sec": 487.0,
+      "tokens_per_sec": 456.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 131,
+      "loss": 0.8308,
+      "elapsed_sec": 490.7,
+      "tokens_per_sec": 456.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 132,
+      "loss": 0.4443,
+      "elapsed_sec": 494.5,
+      "tokens_per_sec": 458.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 133,
+      "loss": 0.4161,
+      "elapsed_sec": 498.2,
+      "tokens_per_sec": 458.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 134,
+      "loss": 0.7067,
+      "elapsed_sec": 501.9,
+      "tokens_per_sec": 457.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 135,
+      "loss": 0.686,
+      "elapsed_sec": 505.7,
+      "tokens_per_sec": 458.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 136,
+      "loss": 0.829,
+      "elapsed_sec": 509.4,
+      "tokens_per_sec": 458.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 137,
+      "loss": 1.0867,
+      "elapsed_sec": 513.1,
+      "tokens_per_sec": 457.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 138,
+      "loss": 0.6349,
+      "elapsed_sec": 516.8,
+      "tokens_per_sec": 457.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 139,
+      "loss": 0.9716,
+      "elapsed_sec": 520.5,
+      "tokens_per_sec": 455.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 140,
+      "loss": 1.0052,
+      "elapsed_sec": 524.2,
+      "tokens_per_sec": 453.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 141,
+      "loss": 0.7229,
+      "elapsed_sec": 528.0,
+      "tokens_per_sec": 452.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 142,
+      "loss": 1.0228,
+      "elapsed_sec": 531.7,
+      "tokens_per_sec": 452.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 143,
+      "loss": 0.8691,
+      "elapsed_sec": 535.3,
+      "tokens_per_sec": 450.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 144,
+      "loss": 0.9837,
+      "elapsed_sec": 538.9,
+      "tokens_per_sec": 449.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 145,
+      "loss": 1.2031,
+      "elapsed_sec": 542.6,
+      "tokens_per_sec": 447.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 146,
+      "loss": 0.7155,
+      "elapsed_sec": 546.1,
+      "tokens_per_sec": 459.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 147,
+      "loss": 1.2555,
+      "elapsed_sec": 549.8,
+      "tokens_per_sec": 465.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 148,
+      "loss": 0.9186,
+      "elapsed_sec": 553.4,
+      "tokens_per_sec": 463.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 149,
+      "loss": 0.6679,
+      "elapsed_sec": 557.0,
+      "tokens_per_sec": 465.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 150,
+      "loss": 0.6904,
+      "elapsed_sec": 560.6,
+      "tokens_per_sec": 463.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 151,
+      "loss": 0.7656,
+      "elapsed_sec": 564.2,
+      "tokens_per_sec": 462.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 152,
+      "loss": 1.1904,
+      "elapsed_sec": 567.8,
+      "tokens_per_sec": 461.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 153,
+      "loss": 1.2363,
+      "elapsed_sec": 571.4,
+      "tokens_per_sec": 460.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 154,
+      "loss": 0.6166,
+      "elapsed_sec": 575.0,
+      "tokens_per_sec": 459.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 155,
+      "loss": 0.8879,
+      "elapsed_sec": 578.6,
+      "tokens_per_sec": 458.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 156,
+      "loss": 0.9812,
+      "elapsed_sec": 582.2,
+      "tokens_per_sec": 458.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 157,
+      "loss": 1.0833,
+      "elapsed_sec": 585.9,
+      "tokens_per_sec": 459.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 158,
+      "loss": 0.6161,
+      "elapsed_sec": 589.4,
+      "tokens_per_sec": 459.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 159,
+      "loss": 0.669,
+      "elapsed_sec": 593.0,
+      "tokens_per_sec": 460.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 160,
+      "loss": 0.538,
+      "elapsed_sec": 596.7,
+      "tokens_per_sec": 459.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 161,
+      "loss": 0.695,
+      "elapsed_sec": 600.3,
+      "tokens_per_sec": 459.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 162,
+      "loss": 1.2297,
+      "elapsed_sec": 603.9,
+      "tokens_per_sec": 458.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 163,
+      "loss": 1.4466,
+      "elapsed_sec": 607.5,
+      "tokens_per_sec": 456.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 164,
+      "loss": 0.8261,
+      "elapsed_sec": 611.1,
+      "tokens_per_sec": 456.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 165,
+      "loss": 1.0107,
+      "elapsed_sec": 614.7,
+      "tokens_per_sec": 454.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 166,
+      "loss": 0.7238,
+      "elapsed_sec": 618.3,
+      "tokens_per_sec": 454.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 167,
+      "loss": 1.2397,
+      "elapsed_sec": 621.9,
+      "tokens_per_sec": 453.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 168,
+      "loss": 0.8113,
+      "elapsed_sec": 625.5,
+      "tokens_per_sec": 451.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 169,
+      "loss": 0.703,
+      "elapsed_sec": 629.1,
+      "tokens_per_sec": 450.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 170,
+      "loss": 0.9182,
+      "elapsed_sec": 632.7,
+      "tokens_per_sec": 449.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 171,
+      "loss": 0.9946,
+      "elapsed_sec": 636.3,
+      "tokens_per_sec": 448.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 172,
+      "loss": 0.9422,
+      "elapsed_sec": 639.9,
+      "tokens_per_sec": 447.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 173,
+      "loss": 0.8448,
+      "elapsed_sec": 643.7,
+      "tokens_per_sec": 452.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 174,
+      "loss": 0.7151,
+      "elapsed_sec": 647.3,
+      "tokens_per_sec": 452.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 175,
+      "loss": 1.1476,
+      "elapsed_sec": 650.9,
+      "tokens_per_sec": 451.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 176,
+      "loss": 0.5838,
+      "elapsed_sec": 654.6,
+      "tokens_per_sec": 451.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 177,
+      "loss": 0.7029,
+      "elapsed_sec": 658.2,
+      "tokens_per_sec": 451.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 178,
+      "loss": 0.6443,
+      "elapsed_sec": 661.8,
+      "tokens_per_sec": 453.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 179,
+      "loss": 0.5129,
+      "elapsed_sec": 665.4,
+      "tokens_per_sec": 452.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 180,
+      "loss": 0.8164,
+      "elapsed_sec": 669.0,
+      "tokens_per_sec": 451.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 181,
+      "loss": 1.4267,
+      "elapsed_sec": 672.6,
+      "tokens_per_sec": 450.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 182,
+      "loss": 0.6633,
+      "elapsed_sec": 676.3,
+      "tokens_per_sec": 449.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 183,
+      "loss": 0.7402,
+      "elapsed_sec": 679.9,
+      "tokens_per_sec": 449.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 184,
+      "loss": 0.35,
+      "elapsed_sec": 683.5,
+      "tokens_per_sec": 454.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 185,
+      "loss": 0.7507,
+      "elapsed_sec": 687.1,
+      "tokens_per_sec": 455.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 186,
+      "loss": 1.2357,
+      "elapsed_sec": 690.7,
+      "tokens_per_sec": 454.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 187,
+      "loss": 0.5478,
+      "elapsed_sec": 694.3,
+      "tokens_per_sec": 454.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 188,
+      "loss": 0.7657,
+      "elapsed_sec": 697.9,
+      "tokens_per_sec": 453.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 189,
+      "loss": 0.789,
+      "elapsed_sec": 701.3,
+      "tokens_per_sec": 453.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 190,
+      "loss": 0.6346,
+      "elapsed_sec": 704.5,
+      "tokens_per_sec": 452.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 191,
+      "loss": 0.9914,
+      "elapsed_sec": 707.8,
+      "tokens_per_sec": 452.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 192,
+      "loss": 0.3491,
+      "elapsed_sec": 711.1,
+      "tokens_per_sec": 456.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 193,
+      "loss": 0.7067,
+      "elapsed_sec": 714.3,
+      "tokens_per_sec": 456.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 194,
+      "loss": 0.662,
+      "elapsed_sec": 717.5,
+      "tokens_per_sec": 455.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 195,
+      "loss": 0.4382,
+      "elapsed_sec": 720.8,
+      "tokens_per_sec": 456.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 196,
+      "loss": 0.9436,
+      "elapsed_sec": 724.1,
+      "tokens_per_sec": 456.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 197,
+      "loss": 0.857,
+      "elapsed_sec": 727.3,
+      "tokens_per_sec": 455.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 198,
+      "loss": 0.4533,
+      "elapsed_sec": 730.6,
+      "tokens_per_sec": 455.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 199,
+      "loss": 0.7321,
+      "elapsed_sec": 733.9,
+      "tokens_per_sec": 455.0,
+      "vram_gb": 1.63
+    },
+    {
+      "step": 200,
+      "loss": 1.2439,
+      "elapsed_sec": 737.1,
+      "tokens_per_sec": 454.0,
+      "vram_gb": 1.63
+    }
+  ],
+  "loss_log_ndp": [
+    {
+      "step": 1,
+      "loss": 1.7848,
+      "elapsed_sec": 3.2,
+      "tokens_per_sec": 2573.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 2,
+      "loss": 1.4555,
+      "elapsed_sec": 6.3,
+      "tokens_per_sec": 2619.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 3,
+      "loss": 0.8564,
+      "elapsed_sec": 9.3,
+      "tokens_per_sec": 2634.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 4,
+      "loss": 1.1359,
+      "elapsed_sec": 12.5,
+      "tokens_per_sec": 2631.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 5,
+      "loss": 1.0147,
+      "elapsed_sec": 15.6,
+      "tokens_per_sec": 2627.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 6,
+      "loss": 0.8356,
+      "elapsed_sec": 18.7,
+      "tokens_per_sec": 2632.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 7,
+      "loss": 0.8908,
+      "elapsed_sec": 21.8,
+      "tokens_per_sec": 2636.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 8,
+      "loss": 0.6653,
+      "elapsed_sec": 24.8,
+      "tokens_per_sec": 2638.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 9,
+      "loss": 1.0088,
+      "elapsed_sec": 27.9,
+      "tokens_per_sec": 2640.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 10,
+      "loss": 0.7946,
+      "elapsed_sec": 31.0,
+      "tokens_per_sec": 2643.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 11,
+      "loss": 0.6248,
+      "elapsed_sec": 34.1,
+      "tokens_per_sec": 2643.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 12,
+      "loss": 0.7775,
+      "elapsed_sec": 37.2,
+      "tokens_per_sec": 2645.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 13,
+      "loss": 0.72,
+      "elapsed_sec": 40.2,
+      "tokens_per_sec": 2646.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 14,
+      "loss": 1.0535,
+      "elapsed_sec": 43.3,
+      "tokens_per_sec": 2647.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 15,
+      "loss": 0.5943,
+      "elapsed_sec": 46.4,
+      "tokens_per_sec": 2647.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 16,
+      "loss": 0.7188,
+      "elapsed_sec": 49.5,
+      "tokens_per_sec": 2649.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 17,
+      "loss": 0.4719,
+      "elapsed_sec": 52.6,
+      "tokens_per_sec": 2649.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 18,
+      "loss": 0.586,
+      "elapsed_sec": 55.7,
+      "tokens_per_sec": 2650.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 19,
+      "loss": 0.6527,
+      "elapsed_sec": 58.7,
+      "tokens_per_sec": 2651.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 20,
+      "loss": 0.6857,
+      "elapsed_sec": 61.8,
+      "tokens_per_sec": 2651.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 21,
+      "loss": 0.8092,
+      "elapsed_sec": 64.9,
+      "tokens_per_sec": 2651.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 22,
+      "loss": 0.4866,
+      "elapsed_sec": 68.0,
+      "tokens_per_sec": 2652.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 23,
+      "loss": 0.699,
+      "elapsed_sec": 71.0,
+      "tokens_per_sec": 2653.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 24,
+      "loss": 0.6333,
+      "elapsed_sec": 74.1,
+      "tokens_per_sec": 2653.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 25,
+      "loss": 0.6103,
+      "elapsed_sec": 77.2,
+      "tokens_per_sec": 2652.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 26,
+      "loss": 0.5848,
+      "elapsed_sec": 80.3,
+      "tokens_per_sec": 2652.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 27,
+      "loss": 0.4425,
+      "elapsed_sec": 83.4,
+      "tokens_per_sec": 2653.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 28,
+      "loss": 0.8748,
+      "elapsed_sec": 86.5,
+      "tokens_per_sec": 2653.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 29,
+      "loss": 0.5249,
+      "elapsed_sec": 89.5,
+      "tokens_per_sec": 2653.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 30,
+      "loss": 0.6881,
+      "elapsed_sec": 92.6,
+      "tokens_per_sec": 2654.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 31,
+      "loss": 0.5829,
+      "elapsed_sec": 96.0,
+      "tokens_per_sec": 2645.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 32,
+      "loss": 1.172,
+      "elapsed_sec": 99.4,
+      "tokens_per_sec": 2637.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 33,
+      "loss": 0.8197,
+      "elapsed_sec": 102.8,
+      "tokens_per_sec": 2629.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 34,
+      "loss": 0.9486,
+      "elapsed_sec": 106.3,
+      "tokens_per_sec": 2621.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 35,
+      "loss": 0.6484,
+      "elapsed_sec": 109.7,
+      "tokens_per_sec": 2614.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 36,
+      "loss": 0.7612,
+      "elapsed_sec": 113.1,
+      "tokens_per_sec": 2607.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 37,
+      "loss": 0.889,
+      "elapsed_sec": 116.6,
+      "tokens_per_sec": 2600.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 38,
+      "loss": 0.6491,
+      "elapsed_sec": 120.0,
+      "tokens_per_sec": 2595.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 39,
+      "loss": 0.6059,
+      "elapsed_sec": 123.4,
+      "tokens_per_sec": 2589.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 40,
+      "loss": 0.7437,
+      "elapsed_sec": 126.8,
+      "tokens_per_sec": 2584.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 41,
+      "loss": 0.7868,
+      "elapsed_sec": 130.2,
+      "tokens_per_sec": 2579.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 42,
+      "loss": 0.4541,
+      "elapsed_sec": 133.7,
+      "tokens_per_sec": 2574.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 43,
+      "loss": 0.5035,
+      "elapsed_sec": 137.1,
+      "tokens_per_sec": 2570.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 44,
+      "loss": 0.4945,
+      "elapsed_sec": 140.5,
+      "tokens_per_sec": 2565.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 45,
+      "loss": 1.1521,
+      "elapsed_sec": 143.9,
+      "tokens_per_sec": 2561.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 46,
+      "loss": 0.6656,
+      "elapsed_sec": 147.4,
+      "tokens_per_sec": 2557.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 47,
+      "loss": 0.4609,
+      "elapsed_sec": 150.8,
+      "tokens_per_sec": 2553.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 48,
+      "loss": 0.7024,
+      "elapsed_sec": 154.5,
+      "tokens_per_sec": 2546.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 49,
+      "loss": 0.5316,
+      "elapsed_sec": 157.9,
+      "tokens_per_sec": 2542.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 50,
+      "loss": 0.7456,
+      "elapsed_sec": 161.3,
+      "tokens_per_sec": 2539.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 51,
+      "loss": 0.7239,
+      "elapsed_sec": 164.7,
+      "tokens_per_sec": 2536.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 52,
+      "loss": 0.6762,
+      "elapsed_sec": 168.1,
+      "tokens_per_sec": 2533.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 53,
+      "loss": 0.5905,
+      "elapsed_sec": 171.6,
+      "tokens_per_sec": 2531.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 54,
+      "loss": 0.7582,
+      "elapsed_sec": 175.0,
+      "tokens_per_sec": 2528.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 55,
+      "loss": 0.592,
+      "elapsed_sec": 178.4,
+      "tokens_per_sec": 2525.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 56,
+      "loss": 0.5807,
+      "elapsed_sec": 181.8,
+      "tokens_per_sec": 2523.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 57,
+      "loss": 0.6104,
+      "elapsed_sec": 185.2,
+      "tokens_per_sec": 2521.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 58,
+      "loss": 0.7954,
+      "elapsed_sec": 188.6,
+      "tokens_per_sec": 2519.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 59,
+      "loss": 0.8487,
+      "elapsed_sec": 192.1,
+      "tokens_per_sec": 2516.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 60,
+      "loss": 0.7064,
+      "elapsed_sec": 195.5,
+      "tokens_per_sec": 2514.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 61,
+      "loss": 0.6458,
+      "elapsed_sec": 198.9,
+      "tokens_per_sec": 2512.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 62,
+      "loss": 1.0488,
+      "elapsed_sec": 202.3,
+      "tokens_per_sec": 2511.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 63,
+      "loss": 1.0805,
+      "elapsed_sec": 205.7,
+      "tokens_per_sec": 2509.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 64,
+      "loss": 0.6002,
+      "elapsed_sec": 209.1,
+      "tokens_per_sec": 2507.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 65,
+      "loss": 0.7285,
+      "elapsed_sec": 212.6,
+      "tokens_per_sec": 2505.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 66,
+      "loss": 0.6317,
+      "elapsed_sec": 216.0,
+      "tokens_per_sec": 2503.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 67,
+      "loss": 0.9565,
+      "elapsed_sec": 219.4,
+      "tokens_per_sec": 2502.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 68,
+      "loss": 0.9195,
+      "elapsed_sec": 222.8,
+      "tokens_per_sec": 2500.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 69,
+      "loss": 0.673,
+      "elapsed_sec": 226.2,
+      "tokens_per_sec": 2499.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 70,
+      "loss": 0.8561,
+      "elapsed_sec": 229.6,
+      "tokens_per_sec": 2497.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 71,
+      "loss": 0.6049,
+      "elapsed_sec": 233.0,
+      "tokens_per_sec": 2496.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 72,
+      "loss": 1.0433,
+      "elapsed_sec": 236.4,
+      "tokens_per_sec": 2495.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 73,
+      "loss": 0.5815,
+      "elapsed_sec": 239.9,
+      "tokens_per_sec": 2493.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 74,
+      "loss": 1.0239,
+      "elapsed_sec": 243.3,
+      "tokens_per_sec": 2492.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 75,
+      "loss": 0.6668,
+      "elapsed_sec": 246.7,
+      "tokens_per_sec": 2490.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 76,
+      "loss": 0.6645,
+      "elapsed_sec": 250.1,
+      "tokens_per_sec": 2489.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 77,
+      "loss": 0.6706,
+      "elapsed_sec": 253.5,
+      "tokens_per_sec": 2488.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 78,
+      "loss": 0.8056,
+      "elapsed_sec": 257.0,
+      "tokens_per_sec": 2487.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 79,
+      "loss": 0.8931,
+      "elapsed_sec": 260.4,
+      "tokens_per_sec": 2486.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 80,
+      "loss": 0.8137,
+      "elapsed_sec": 263.8,
+      "tokens_per_sec": 2484.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 81,
+      "loss": 0.8321,
+      "elapsed_sec": 267.2,
+      "tokens_per_sec": 2483.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 82,
+      "loss": 0.4239,
+      "elapsed_sec": 270.6,
+      "tokens_per_sec": 2482.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 83,
+      "loss": 0.6473,
+      "elapsed_sec": 274.1,
+      "tokens_per_sec": 2481.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 84,
+      "loss": 0.5923,
+      "elapsed_sec": 277.5,
+      "tokens_per_sec": 2480.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 85,
+      "loss": 0.5906,
+      "elapsed_sec": 280.9,
+      "tokens_per_sec": 2479.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 86,
+      "loss": 0.5629,
+      "elapsed_sec": 284.4,
+      "tokens_per_sec": 2477.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 87,
+      "loss": 0.5915,
+      "elapsed_sec": 287.8,
+      "tokens_per_sec": 2476.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 88,
+      "loss": 0.4304,
+      "elapsed_sec": 291.3,
+      "tokens_per_sec": 2475.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 89,
+      "loss": 0.492,
+      "elapsed_sec": 294.7,
+      "tokens_per_sec": 2474.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 90,
+      "loss": 0.7748,
+      "elapsed_sec": 298.1,
+      "tokens_per_sec": 2473.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 91,
+      "loss": 0.643,
+      "elapsed_sec": 301.6,
+      "tokens_per_sec": 2472.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 92,
+      "loss": 0.7786,
+      "elapsed_sec": 305.0,
+      "tokens_per_sec": 2471.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 93,
+      "loss": 0.6093,
+      "elapsed_sec": 308.4,
+      "tokens_per_sec": 2470.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 94,
+      "loss": 0.6472,
+      "elapsed_sec": 311.9,
+      "tokens_per_sec": 2469.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 95,
+      "loss": 0.6471,
+      "elapsed_sec": 315.3,
+      "tokens_per_sec": 2468.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 96,
+      "loss": 0.7774,
+      "elapsed_sec": 319.0,
+      "tokens_per_sec": 2465.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 97,
+      "loss": 0.6973,
+      "elapsed_sec": 322.4,
+      "tokens_per_sec": 2465.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 98,
+      "loss": 0.5505,
+      "elapsed_sec": 325.8,
+      "tokens_per_sec": 2464.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 99,
+      "loss": 0.5993,
+      "elapsed_sec": 329.3,
+      "tokens_per_sec": 2463.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 100,
+      "loss": 0.7212,
+      "elapsed_sec": 332.7,
+      "tokens_per_sec": 2462.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 101,
+      "loss": 0.476,
+      "elapsed_sec": 336.1,
+      "tokens_per_sec": 2462.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 102,
+      "loss": 0.6959,
+      "elapsed_sec": 339.6,
+      "tokens_per_sec": 2461.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 103,
+      "loss": 0.6924,
+      "elapsed_sec": 343.0,
+      "tokens_per_sec": 2460.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 104,
+      "loss": 0.5037,
+      "elapsed_sec": 346.4,
+      "tokens_per_sec": 2460.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 105,
+      "loss": 0.9463,
+      "elapsed_sec": 349.8,
+      "tokens_per_sec": 2459.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 106,
+      "loss": 0.4408,
+      "elapsed_sec": 353.2,
+      "tokens_per_sec": 2458.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 107,
+      "loss": 0.4465,
+      "elapsed_sec": 356.7,
+      "tokens_per_sec": 2458.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 108,
+      "loss": 0.8413,
+      "elapsed_sec": 360.1,
+      "tokens_per_sec": 2457.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 109,
+      "loss": 0.5887,
+      "elapsed_sec": 363.5,
+      "tokens_per_sec": 2456.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 110,
+      "loss": 0.7433,
+      "elapsed_sec": 366.9,
+      "tokens_per_sec": 2456.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 111,
+      "loss": 0.4986,
+      "elapsed_sec": 370.4,
+      "tokens_per_sec": 2455.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 112,
+      "loss": 0.743,
+      "elapsed_sec": 373.8,
+      "tokens_per_sec": 2455.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 113,
+      "loss": 0.6854,
+      "elapsed_sec": 377.2,
+      "tokens_per_sec": 2454.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 114,
+      "loss": 0.5979,
+      "elapsed_sec": 380.7,
+      "tokens_per_sec": 2453.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 115,
+      "loss": 1.0437,
+      "elapsed_sec": 384.1,
+      "tokens_per_sec": 2453.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 116,
+      "loss": 0.8353,
+      "elapsed_sec": 387.5,
+      "tokens_per_sec": 2452.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 117,
+      "loss": 0.6431,
+      "elapsed_sec": 390.9,
+      "tokens_per_sec": 2452.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 118,
+      "loss": 0.5642,
+      "elapsed_sec": 394.3,
+      "tokens_per_sec": 2451.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 119,
+      "loss": 0.7624,
+      "elapsed_sec": 397.8,
+      "tokens_per_sec": 2451.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 120,
+      "loss": 0.6656,
+      "elapsed_sec": 401.2,
+      "tokens_per_sec": 2450.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 121,
+      "loss": 0.6953,
+      "elapsed_sec": 404.6,
+      "tokens_per_sec": 2450.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 122,
+      "loss": 0.4986,
+      "elapsed_sec": 407.7,
+      "tokens_per_sec": 2452.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 123,
+      "loss": 0.6356,
+      "elapsed_sec": 410.8,
+      "tokens_per_sec": 2453.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 124,
+      "loss": 0.8577,
+      "elapsed_sec": 413.9,
+      "tokens_per_sec": 2454.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 125,
+      "loss": 0.5649,
+      "elapsed_sec": 417.0,
+      "tokens_per_sec": 2456.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 126,
+      "loss": 0.865,
+      "elapsed_sec": 420.1,
+      "tokens_per_sec": 2457.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 127,
+      "loss": 0.7432,
+      "elapsed_sec": 423.3,
+      "tokens_per_sec": 2458.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 128,
+      "loss": 0.6012,
+      "elapsed_sec": 426.4,
+      "tokens_per_sec": 2459.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 129,
+      "loss": 0.7649,
+      "elapsed_sec": 429.5,
+      "tokens_per_sec": 2461.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 130,
+      "loss": 0.8662,
+      "elapsed_sec": 432.6,
+      "tokens_per_sec": 2462.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 131,
+      "loss": 0.6376,
+      "elapsed_sec": 435.8,
+      "tokens_per_sec": 2463.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 132,
+      "loss": 0.7427,
+      "elapsed_sec": 438.9,
+      "tokens_per_sec": 2464.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 133,
+      "loss": 0.6149,
+      "elapsed_sec": 442.0,
+      "tokens_per_sec": 2465.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 134,
+      "loss": 0.5372,
+      "elapsed_sec": 445.2,
+      "tokens_per_sec": 2466.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 135,
+      "loss": 0.743,
+      "elapsed_sec": 448.3,
+      "tokens_per_sec": 2467.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 136,
+      "loss": 0.485,
+      "elapsed_sec": 451.4,
+      "tokens_per_sec": 2468.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 137,
+      "loss": 0.7648,
+      "elapsed_sec": 454.5,
+      "tokens_per_sec": 2469.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 138,
+      "loss": 0.7777,
+      "elapsed_sec": 457.6,
+      "tokens_per_sec": 2470.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 139,
+      "loss": 0.7101,
+      "elapsed_sec": 460.8,
+      "tokens_per_sec": 2471.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 140,
+      "loss": 0.7081,
+      "elapsed_sec": 463.9,
+      "tokens_per_sec": 2472.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 141,
+      "loss": 0.8704,
+      "elapsed_sec": 467.0,
+      "tokens_per_sec": 2473.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 142,
+      "loss": 0.7621,
+      "elapsed_sec": 470.1,
+      "tokens_per_sec": 2474.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 143,
+      "loss": 0.4384,
+      "elapsed_sec": 473.3,
+      "tokens_per_sec": 2475.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 144,
+      "loss": 0.5681,
+      "elapsed_sec": 476.4,
+      "tokens_per_sec": 2476.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 145,
+      "loss": 0.5258,
+      "elapsed_sec": 479.7,
+      "tokens_per_sec": 2476.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 146,
+      "loss": 0.5332,
+      "elapsed_sec": 482.8,
+      "tokens_per_sec": 2477.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 147,
+      "loss": 0.5104,
+      "elapsed_sec": 486.0,
+      "tokens_per_sec": 2478.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 148,
+      "loss": 0.6952,
+      "elapsed_sec": 489.1,
+      "tokens_per_sec": 2479.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 149,
+      "loss": 0.5573,
+      "elapsed_sec": 492.2,
+      "tokens_per_sec": 2480.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 150,
+      "loss": 0.6107,
+      "elapsed_sec": 495.3,
+      "tokens_per_sec": 2481.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 151,
+      "loss": 0.6252,
+      "elapsed_sec": 498.5,
+      "tokens_per_sec": 2482.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 152,
+      "loss": 0.7795,
+      "elapsed_sec": 501.6,
+      "tokens_per_sec": 2483.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 153,
+      "loss": 0.4966,
+      "elapsed_sec": 504.7,
+      "tokens_per_sec": 2483.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 154,
+      "loss": 0.5089,
+      "elapsed_sec": 507.8,
+      "tokens_per_sec": 2484.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 155,
+      "loss": 0.7221,
+      "elapsed_sec": 510.9,
+      "tokens_per_sec": 2485.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 156,
+      "loss": 0.7278,
+      "elapsed_sec": 514.0,
+      "tokens_per_sec": 2486.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 157,
+      "loss": 0.7031,
+      "elapsed_sec": 517.2,
+      "tokens_per_sec": 2487.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 158,
+      "loss": 0.8538,
+      "elapsed_sec": 520.3,
+      "tokens_per_sec": 2488.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 159,
+      "loss": 0.5455,
+      "elapsed_sec": 523.4,
+      "tokens_per_sec": 2489.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 160,
+      "loss": 0.7747,
+      "elapsed_sec": 526.5,
+      "tokens_per_sec": 2489.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 161,
+      "loss": 0.5828,
+      "elapsed_sec": 529.6,
+      "tokens_per_sec": 2490.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 162,
+      "loss": 0.7439,
+      "elapsed_sec": 532.7,
+      "tokens_per_sec": 2491.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 163,
+      "loss": 0.6577,
+      "elapsed_sec": 535.9,
+      "tokens_per_sec": 2492.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 164,
+      "loss": 0.6219,
+      "elapsed_sec": 539.0,
+      "tokens_per_sec": 2493.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 165,
+      "loss": 0.6151,
+      "elapsed_sec": 542.1,
+      "tokens_per_sec": 2493.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 166,
+      "loss": 0.5847,
+      "elapsed_sec": 545.2,
+      "tokens_per_sec": 2494.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 167,
+      "loss": 0.57,
+      "elapsed_sec": 548.4,
+      "tokens_per_sec": 2495.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 168,
+      "loss": 0.489,
+      "elapsed_sec": 551.5,
+      "tokens_per_sec": 2496.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 169,
+      "loss": 0.6526,
+      "elapsed_sec": 554.6,
+      "tokens_per_sec": 2496.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 170,
+      "loss": 0.5643,
+      "elapsed_sec": 557.8,
+      "tokens_per_sec": 2497.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 171,
+      "loss": 0.4515,
+      "elapsed_sec": 560.9,
+      "tokens_per_sec": 2497.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 172,
+      "loss": 0.5999,
+      "elapsed_sec": 564.0,
+      "tokens_per_sec": 2498.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 173,
+      "loss": 0.4789,
+      "elapsed_sec": 567.1,
+      "tokens_per_sec": 2499.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 174,
+      "loss": 0.5359,
+      "elapsed_sec": 570.3,
+      "tokens_per_sec": 2500.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 175,
+      "loss": 0.4493,
+      "elapsed_sec": 573.4,
+      "tokens_per_sec": 2500.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 176,
+      "loss": 0.5778,
+      "elapsed_sec": 576.5,
+      "tokens_per_sec": 2501.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 177,
+      "loss": 0.6121,
+      "elapsed_sec": 579.6,
+      "tokens_per_sec": 2502.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 178,
+      "loss": 0.9514,
+      "elapsed_sec": 582.7,
+      "tokens_per_sec": 2502.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 179,
+      "loss": 0.4807,
+      "elapsed_sec": 585.8,
+      "tokens_per_sec": 2503.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 180,
+      "loss": 0.5091,
+      "elapsed_sec": 588.9,
+      "tokens_per_sec": 2504.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 181,
+      "loss": 0.917,
+      "elapsed_sec": 592.0,
+      "tokens_per_sec": 2505.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 182,
+      "loss": 0.6825,
+      "elapsed_sec": 595.1,
+      "tokens_per_sec": 2506.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 183,
+      "loss": 0.518,
+      "elapsed_sec": 598.1,
+      "tokens_per_sec": 2506.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 184,
+      "loss": 0.8202,
+      "elapsed_sec": 601.2,
+      "tokens_per_sec": 2507.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 185,
+      "loss": 0.9291,
+      "elapsed_sec": 604.3,
+      "tokens_per_sec": 2508.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 186,
+      "loss": 0.821,
+      "elapsed_sec": 607.4,
+      "tokens_per_sec": 2509.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 187,
+      "loss": 0.7166,
+      "elapsed_sec": 610.5,
+      "tokens_per_sec": 2509.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 188,
+      "loss": 1.1395,
+      "elapsed_sec": 613.6,
+      "tokens_per_sec": 2510.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 189,
+      "loss": 0.6685,
+      "elapsed_sec": 616.6,
+      "tokens_per_sec": 2511.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 190,
+      "loss": 0.6246,
+      "elapsed_sec": 619.7,
+      "tokens_per_sec": 2512.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 191,
+      "loss": 0.7137,
+      "elapsed_sec": 622.8,
+      "tokens_per_sec": 2512.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 192,
+      "loss": 0.7883,
+      "elapsed_sec": 625.9,
+      "tokens_per_sec": 2513.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 193,
+      "loss": 0.5424,
+      "elapsed_sec": 629.2,
+      "tokens_per_sec": 2513.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 194,
+      "loss": 0.7912,
+      "elapsed_sec": 632.3,
+      "tokens_per_sec": 2514.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 195,
+      "loss": 0.8759,
+      "elapsed_sec": 635.4,
+      "tokens_per_sec": 2514.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 196,
+      "loss": 0.6288,
+      "elapsed_sec": 638.4,
+      "tokens_per_sec": 2515.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 197,
+      "loss": 0.8897,
+      "elapsed_sec": 641.5,
+      "tokens_per_sec": 2516.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 198,
+      "loss": 0.576,
+      "elapsed_sec": 644.6,
+      "tokens_per_sec": 2516.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 199,
+      "loss": 0.3901,
+      "elapsed_sec": 647.7,
+      "tokens_per_sec": 2517.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 200,
+      "loss": 0.6627,
+      "elapsed_sec": 650.8,
+      "tokens_per_sec": 2518.0,
+      "vram_gb": 1.64
+    }
+  ],
+  "loss_log_ndp_crc": [
+    {
+      "step": 1,
+      "loss": 1.2339,
+      "elapsed_sec": 3.1,
+      "tokens_per_sec": 2668.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 2,
+      "loss": 0.9141,
+      "elapsed_sec": 6.1,
+      "tokens_per_sec": 2673.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 3,
+      "loss": 1.1227,
+      "elapsed_sec": 9.1,
+      "tokens_per_sec": 2687.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 4,
+      "loss": 0.9383,
+      "elapsed_sec": 12.2,
+      "tokens_per_sec": 2696.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 5,
+      "loss": 1.0088,
+      "elapsed_sec": 15.2,
+      "tokens_per_sec": 2703.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 6,
+      "loss": 0.9803,
+      "elapsed_sec": 18.2,
+      "tokens_per_sec": 2706.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 7,
+      "loss": 1.0227,
+      "elapsed_sec": 21.2,
+      "tokens_per_sec": 2709.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 8,
+      "loss": 0.8067,
+      "elapsed_sec": 24.2,
+      "tokens_per_sec": 2713.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 9,
+      "loss": 0.8461,
+      "elapsed_sec": 27.2,
+      "tokens_per_sec": 2715.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 10,
+      "loss": 1.0994,
+      "elapsed_sec": 30.2,
+      "tokens_per_sec": 2716.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 11,
+      "loss": 0.6629,
+      "elapsed_sec": 33.2,
+      "tokens_per_sec": 2717.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 12,
+      "loss": 0.6232,
+      "elapsed_sec": 36.2,
+      "tokens_per_sec": 2718.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 13,
+      "loss": 0.8112,
+      "elapsed_sec": 39.2,
+      "tokens_per_sec": 2717.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 14,
+      "loss": 0.9782,
+      "elapsed_sec": 42.2,
+      "tokens_per_sec": 2716.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 15,
+      "loss": 1.0507,
+      "elapsed_sec": 45.3,
+      "tokens_per_sec": 2711.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 16,
+      "loss": 0.8234,
+      "elapsed_sec": 48.4,
+      "tokens_per_sec": 2707.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 17,
+      "loss": 0.7735,
+      "elapsed_sec": 51.5,
+      "tokens_per_sec": 2704.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 18,
+      "loss": 0.6968,
+      "elapsed_sec": 54.6,
+      "tokens_per_sec": 2701.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 19,
+      "loss": 0.8041,
+      "elapsed_sec": 57.7,
+      "tokens_per_sec": 2700.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 20,
+      "loss": 0.5364,
+      "elapsed_sec": 60.8,
+      "tokens_per_sec": 2697.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 21,
+      "loss": 0.6655,
+      "elapsed_sec": 63.8,
+      "tokens_per_sec": 2695.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 22,
+      "loss": 0.9234,
+      "elapsed_sec": 66.9,
+      "tokens_per_sec": 2694.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 23,
+      "loss": 0.6845,
+      "elapsed_sec": 70.0,
+      "tokens_per_sec": 2692.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 24,
+      "loss": 0.6674,
+      "elapsed_sec": 73.1,
+      "tokens_per_sec": 2691.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 25,
+      "loss": 0.7961,
+      "elapsed_sec": 76.2,
+      "tokens_per_sec": 2689.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 26,
+      "loss": 0.5898,
+      "elapsed_sec": 79.2,
+      "tokens_per_sec": 2688.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 27,
+      "loss": 0.6491,
+      "elapsed_sec": 82.3,
+      "tokens_per_sec": 2687.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 28,
+      "loss": 0.6279,
+      "elapsed_sec": 85.4,
+      "tokens_per_sec": 2687.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 29,
+      "loss": 0.6504,
+      "elapsed_sec": 88.4,
+      "tokens_per_sec": 2686.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 30,
+      "loss": 0.4857,
+      "elapsed_sec": 91.5,
+      "tokens_per_sec": 2685.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 31,
+      "loss": 0.6098,
+      "elapsed_sec": 94.6,
+      "tokens_per_sec": 2684.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 32,
+      "loss": 0.6797,
+      "elapsed_sec": 97.7,
+      "tokens_per_sec": 2683.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 33,
+      "loss": 0.8661,
+      "elapsed_sec": 100.8,
+      "tokens_per_sec": 2682.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 34,
+      "loss": 0.513,
+      "elapsed_sec": 103.9,
+      "tokens_per_sec": 2681.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 35,
+      "loss": 0.7607,
+      "elapsed_sec": 107.0,
+      "tokens_per_sec": 2681.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 36,
+      "loss": 0.4318,
+      "elapsed_sec": 110.1,
+      "tokens_per_sec": 2680.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 37,
+      "loss": 0.728,
+      "elapsed_sec": 113.1,
+      "tokens_per_sec": 2679.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 38,
+      "loss": 0.6041,
+      "elapsed_sec": 116.2,
+      "tokens_per_sec": 2679.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 39,
+      "loss": 0.6811,
+      "elapsed_sec": 119.3,
+      "tokens_per_sec": 2678.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 40,
+      "loss": 0.5975,
+      "elapsed_sec": 122.4,
+      "tokens_per_sec": 2677.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 41,
+      "loss": 0.533,
+      "elapsed_sec": 125.5,
+      "tokens_per_sec": 2677.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 42,
+      "loss": 0.819,
+      "elapsed_sec": 128.5,
+      "tokens_per_sec": 2677.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 43,
+      "loss": 0.6657,
+      "elapsed_sec": 131.6,
+      "tokens_per_sec": 2676.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 44,
+      "loss": 0.8666,
+      "elapsed_sec": 134.8,
+      "tokens_per_sec": 2675.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 45,
+      "loss": 0.6976,
+      "elapsed_sec": 137.8,
+      "tokens_per_sec": 2674.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 46,
+      "loss": 0.9373,
+      "elapsed_sec": 140.9,
+      "tokens_per_sec": 2674.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 47,
+      "loss": 0.6236,
+      "elapsed_sec": 144.0,
+      "tokens_per_sec": 2674.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 48,
+      "loss": 0.5828,
+      "elapsed_sec": 147.4,
+      "tokens_per_sec": 2668.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 49,
+      "loss": 0.7988,
+      "elapsed_sec": 150.4,
+      "tokens_per_sec": 2668.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 50,
+      "loss": 0.6776,
+      "elapsed_sec": 153.4,
+      "tokens_per_sec": 2669.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 51,
+      "loss": 0.7238,
+      "elapsed_sec": 156.5,
+      "tokens_per_sec": 2670.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 52,
+      "loss": 0.5721,
+      "elapsed_sec": 159.5,
+      "tokens_per_sec": 2671.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 53,
+      "loss": 0.9164,
+      "elapsed_sec": 162.5,
+      "tokens_per_sec": 2673.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 54,
+      "loss": 0.533,
+      "elapsed_sec": 165.5,
+      "tokens_per_sec": 2673.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 55,
+      "loss": 0.8141,
+      "elapsed_sec": 168.5,
+      "tokens_per_sec": 2674.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 56,
+      "loss": 1.3669,
+      "elapsed_sec": 171.5,
+      "tokens_per_sec": 2675.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 57,
+      "loss": 0.8517,
+      "elapsed_sec": 174.5,
+      "tokens_per_sec": 2676.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 58,
+      "loss": 0.7585,
+      "elapsed_sec": 177.5,
+      "tokens_per_sec": 2677.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 59,
+      "loss": 0.4238,
+      "elapsed_sec": 180.5,
+      "tokens_per_sec": 2678.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 60,
+      "loss": 0.6512,
+      "elapsed_sec": 183.5,
+      "tokens_per_sec": 2679.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 61,
+      "loss": 0.7619,
+      "elapsed_sec": 186.5,
+      "tokens_per_sec": 2679.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 62,
+      "loss": 0.5727,
+      "elapsed_sec": 189.5,
+      "tokens_per_sec": 2680.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 63,
+      "loss": 0.4907,
+      "elapsed_sec": 192.5,
+      "tokens_per_sec": 2681.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 64,
+      "loss": 0.877,
+      "elapsed_sec": 195.5,
+      "tokens_per_sec": 2681.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 65,
+      "loss": 0.8296,
+      "elapsed_sec": 198.6,
+      "tokens_per_sec": 2682.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 66,
+      "loss": 0.7254,
+      "elapsed_sec": 201.6,
+      "tokens_per_sec": 2682.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 67,
+      "loss": 0.863,
+      "elapsed_sec": 204.5,
+      "tokens_per_sec": 2683.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 68,
+      "loss": 0.7093,
+      "elapsed_sec": 207.6,
+      "tokens_per_sec": 2684.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 69,
+      "loss": 0.8774,
+      "elapsed_sec": 210.6,
+      "tokens_per_sec": 2685.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 70,
+      "loss": 0.5319,
+      "elapsed_sec": 213.5,
+      "tokens_per_sec": 2685.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 71,
+      "loss": 0.9662,
+      "elapsed_sec": 216.5,
+      "tokens_per_sec": 2686.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 72,
+      "loss": 0.6473,
+      "elapsed_sec": 219.6,
+      "tokens_per_sec": 2686.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 73,
+      "loss": 0.4861,
+      "elapsed_sec": 222.6,
+      "tokens_per_sec": 2687.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 74,
+      "loss": 0.561,
+      "elapsed_sec": 225.6,
+      "tokens_per_sec": 2687.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 75,
+      "loss": 0.8897,
+      "elapsed_sec": 228.6,
+      "tokens_per_sec": 2688.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 76,
+      "loss": 0.6165,
+      "elapsed_sec": 231.6,
+      "tokens_per_sec": 2688.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 77,
+      "loss": 0.778,
+      "elapsed_sec": 234.6,
+      "tokens_per_sec": 2688.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 78,
+      "loss": 1.0782,
+      "elapsed_sec": 237.7,
+      "tokens_per_sec": 2689.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 79,
+      "loss": 0.7265,
+      "elapsed_sec": 240.7,
+      "tokens_per_sec": 2689.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 80,
+      "loss": 0.4117,
+      "elapsed_sec": 243.7,
+      "tokens_per_sec": 2677.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 81,
+      "loss": 0.7212,
+      "elapsed_sec": 246.7,
+      "tokens_per_sec": 2678.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 82,
+      "loss": 0.5414,
+      "elapsed_sec": 249.7,
+      "tokens_per_sec": 2678.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 83,
+      "loss": 0.5972,
+      "elapsed_sec": 252.7,
+      "tokens_per_sec": 2679.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 84,
+      "loss": 0.7266,
+      "elapsed_sec": 255.7,
+      "tokens_per_sec": 2680.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 85,
+      "loss": 0.7725,
+      "elapsed_sec": 258.7,
+      "tokens_per_sec": 2680.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 86,
+      "loss": 0.5493,
+      "elapsed_sec": 261.7,
+      "tokens_per_sec": 2681.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 87,
+      "loss": 0.6502,
+      "elapsed_sec": 264.7,
+      "tokens_per_sec": 2681.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 88,
+      "loss": 0.6838,
+      "elapsed_sec": 267.7,
+      "tokens_per_sec": 2682.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 89,
+      "loss": 0.5622,
+      "elapsed_sec": 270.7,
+      "tokens_per_sec": 2682.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 90,
+      "loss": 0.9501,
+      "elapsed_sec": 273.7,
+      "tokens_per_sec": 2683.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 91,
+      "loss": 0.9474,
+      "elapsed_sec": 276.7,
+      "tokens_per_sec": 2683.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 92,
+      "loss": 0.5736,
+      "elapsed_sec": 279.7,
+      "tokens_per_sec": 2683.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 93,
+      "loss": 1.0436,
+      "elapsed_sec": 282.7,
+      "tokens_per_sec": 2684.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 94,
+      "loss": 0.6326,
+      "elapsed_sec": 285.7,
+      "tokens_per_sec": 2684.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 95,
+      "loss": 0.6649,
+      "elapsed_sec": 288.7,
+      "tokens_per_sec": 2685.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 96,
+      "loss": 0.4785,
+      "elapsed_sec": 292.0,
+      "tokens_per_sec": 2683.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 97,
+      "loss": 0.8629,
+      "elapsed_sec": 295.0,
+      "tokens_per_sec": 2683.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 98,
+      "loss": 0.7973,
+      "elapsed_sec": 298.0,
+      "tokens_per_sec": 2684.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 99,
+      "loss": 1.029,
+      "elapsed_sec": 301.1,
+      "tokens_per_sec": 2684.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 100,
+      "loss": 0.6623,
+      "elapsed_sec": 304.1,
+      "tokens_per_sec": 2684.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 101,
+      "loss": 0.4609,
+      "elapsed_sec": 307.1,
+      "tokens_per_sec": 2685.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 102,
+      "loss": 0.6546,
+      "elapsed_sec": 310.1,
+      "tokens_per_sec": 2685.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 103,
+      "loss": 0.6684,
+      "elapsed_sec": 313.1,
+      "tokens_per_sec": 2679.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 104,
+      "loss": 0.4485,
+      "elapsed_sec": 316.1,
+      "tokens_per_sec": 2680.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 105,
+      "loss": 0.6014,
+      "elapsed_sec": 319.1,
+      "tokens_per_sec": 2680.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 106,
+      "loss": 0.5421,
+      "elapsed_sec": 322.1,
+      "tokens_per_sec": 2681.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 107,
+      "loss": 0.5486,
+      "elapsed_sec": 325.1,
+      "tokens_per_sec": 2681.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 108,
+      "loss": 0.8334,
+      "elapsed_sec": 328.1,
+      "tokens_per_sec": 2682.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 109,
+      "loss": 0.6846,
+      "elapsed_sec": 331.1,
+      "tokens_per_sec": 2682.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 110,
+      "loss": 0.7155,
+      "elapsed_sec": 334.1,
+      "tokens_per_sec": 2682.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 111,
+      "loss": 0.7984,
+      "elapsed_sec": 337.1,
+      "tokens_per_sec": 2683.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 112,
+      "loss": 0.7503,
+      "elapsed_sec": 340.1,
+      "tokens_per_sec": 2683.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 113,
+      "loss": 0.7596,
+      "elapsed_sec": 343.1,
+      "tokens_per_sec": 2683.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 114,
+      "loss": 0.557,
+      "elapsed_sec": 346.1,
+      "tokens_per_sec": 2684.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 115,
+      "loss": 0.5843,
+      "elapsed_sec": 349.1,
+      "tokens_per_sec": 2684.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 116,
+      "loss": 0.7538,
+      "elapsed_sec": 352.1,
+      "tokens_per_sec": 2685.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 117,
+      "loss": 0.6485,
+      "elapsed_sec": 355.1,
+      "tokens_per_sec": 2685.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 118,
+      "loss": 0.5711,
+      "elapsed_sec": 358.1,
+      "tokens_per_sec": 2685.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 119,
+      "loss": 0.8716,
+      "elapsed_sec": 361.2,
+      "tokens_per_sec": 2686.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 120,
+      "loss": 0.7221,
+      "elapsed_sec": 364.2,
+      "tokens_per_sec": 2686.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 121,
+      "loss": 0.5638,
+      "elapsed_sec": 367.2,
+      "tokens_per_sec": 2686.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 122,
+      "loss": 0.719,
+      "elapsed_sec": 370.2,
+      "tokens_per_sec": 2687.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 123,
+      "loss": 0.9103,
+      "elapsed_sec": 373.2,
+      "tokens_per_sec": 2687.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 124,
+      "loss": 1.3763,
+      "elapsed_sec": 376.2,
+      "tokens_per_sec": 2687.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 125,
+      "loss": 0.5247,
+      "elapsed_sec": 379.2,
+      "tokens_per_sec": 2687.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 126,
+      "loss": 0.6352,
+      "elapsed_sec": 382.2,
+      "tokens_per_sec": 2688.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 127,
+      "loss": 0.6711,
+      "elapsed_sec": 385.2,
+      "tokens_per_sec": 2688.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 128,
+      "loss": 0.6776,
+      "elapsed_sec": 388.2,
+      "tokens_per_sec": 2688.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 129,
+      "loss": 0.5682,
+      "elapsed_sec": 391.2,
+      "tokens_per_sec": 2689.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 130,
+      "loss": 0.85,
+      "elapsed_sec": 394.2,
+      "tokens_per_sec": 2689.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 131,
+      "loss": 0.9579,
+      "elapsed_sec": 397.3,
+      "tokens_per_sec": 2689.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 132,
+      "loss": 0.8592,
+      "elapsed_sec": 400.2,
+      "tokens_per_sec": 2689.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 133,
+      "loss": 0.5162,
+      "elapsed_sec": 403.2,
+      "tokens_per_sec": 2690.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 134,
+      "loss": 0.82,
+      "elapsed_sec": 406.3,
+      "tokens_per_sec": 2690.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 135,
+      "loss": 0.6539,
+      "elapsed_sec": 409.3,
+      "tokens_per_sec": 2690.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 136,
+      "loss": 0.6652,
+      "elapsed_sec": 412.3,
+      "tokens_per_sec": 2690.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 137,
+      "loss": 0.6424,
+      "elapsed_sec": 415.3,
+      "tokens_per_sec": 2691.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 138,
+      "loss": 0.6577,
+      "elapsed_sec": 418.3,
+      "tokens_per_sec": 2691.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 139,
+      "loss": 1.1449,
+      "elapsed_sec": 421.3,
+      "tokens_per_sec": 2691.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 140,
+      "loss": 0.5226,
+      "elapsed_sec": 424.3,
+      "tokens_per_sec": 2691.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 141,
+      "loss": 0.5394,
+      "elapsed_sec": 427.4,
+      "tokens_per_sec": 2691.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 142,
+      "loss": 0.5542,
+      "elapsed_sec": 430.3,
+      "tokens_per_sec": 2692.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 143,
+      "loss": 0.5962,
+      "elapsed_sec": 433.4,
+      "tokens_per_sec": 2692.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 144,
+      "loss": 0.6194,
+      "elapsed_sec": 436.6,
+      "tokens_per_sec": 2690.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 145,
+      "loss": 0.6802,
+      "elapsed_sec": 439.7,
+      "tokens_per_sec": 2691.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 146,
+      "loss": 0.5663,
+      "elapsed_sec": 442.7,
+      "tokens_per_sec": 2691.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 147,
+      "loss": 0.6407,
+      "elapsed_sec": 445.7,
+      "tokens_per_sec": 2691.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 148,
+      "loss": 0.6497,
+      "elapsed_sec": 448.7,
+      "tokens_per_sec": 2691.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 149,
+      "loss": 0.654,
+      "elapsed_sec": 451.7,
+      "tokens_per_sec": 2692.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 150,
+      "loss": 0.6877,
+      "elapsed_sec": 454.7,
+      "tokens_per_sec": 2692.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 151,
+      "loss": 0.8547,
+      "elapsed_sec": 457.7,
+      "tokens_per_sec": 2692.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 152,
+      "loss": 0.6726,
+      "elapsed_sec": 460.7,
+      "tokens_per_sec": 2692.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 153,
+      "loss": 0.8234,
+      "elapsed_sec": 463.7,
+      "tokens_per_sec": 2692.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 154,
+      "loss": 0.6288,
+      "elapsed_sec": 466.7,
+      "tokens_per_sec": 2692.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 155,
+      "loss": 0.6854,
+      "elapsed_sec": 469.8,
+      "tokens_per_sec": 2692.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 156,
+      "loss": 0.6258,
+      "elapsed_sec": 472.8,
+      "tokens_per_sec": 2693.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 157,
+      "loss": 0.4753,
+      "elapsed_sec": 475.8,
+      "tokens_per_sec": 2693.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 158,
+      "loss": 0.601,
+      "elapsed_sec": 478.8,
+      "tokens_per_sec": 2693.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 159,
+      "loss": 0.6397,
+      "elapsed_sec": 481.8,
+      "tokens_per_sec": 2693.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 160,
+      "loss": 0.5933,
+      "elapsed_sec": 484.8,
+      "tokens_per_sec": 2694.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 161,
+      "loss": 0.8201,
+      "elapsed_sec": 487.8,
+      "tokens_per_sec": 2694.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 162,
+      "loss": 0.6586,
+      "elapsed_sec": 490.8,
+      "tokens_per_sec": 2694.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 163,
+      "loss": 0.5692,
+      "elapsed_sec": 493.9,
+      "tokens_per_sec": 2694.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 164,
+      "loss": 0.6841,
+      "elapsed_sec": 496.8,
+      "tokens_per_sec": 2694.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 165,
+      "loss": 0.5372,
+      "elapsed_sec": 499.8,
+      "tokens_per_sec": 2694.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 166,
+      "loss": 0.4784,
+      "elapsed_sec": 502.9,
+      "tokens_per_sec": 2694.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 167,
+      "loss": 0.5565,
+      "elapsed_sec": 505.9,
+      "tokens_per_sec": 2694.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 168,
+      "loss": 0.6502,
+      "elapsed_sec": 508.9,
+      "tokens_per_sec": 2695.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 169,
+      "loss": 0.4434,
+      "elapsed_sec": 511.9,
+      "tokens_per_sec": 2695.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 170,
+      "loss": 0.6313,
+      "elapsed_sec": 515.0,
+      "tokens_per_sec": 2695.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 171,
+      "loss": 0.5173,
+      "elapsed_sec": 518.0,
+      "tokens_per_sec": 2695.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 172,
+      "loss": 0.6329,
+      "elapsed_sec": 521.0,
+      "tokens_per_sec": 2695.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 173,
+      "loss": 0.6844,
+      "elapsed_sec": 524.0,
+      "tokens_per_sec": 2695.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 174,
+      "loss": 0.6191,
+      "elapsed_sec": 527.0,
+      "tokens_per_sec": 2695.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 175,
+      "loss": 1.0707,
+      "elapsed_sec": 530.0,
+      "tokens_per_sec": 2696.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 176,
+      "loss": 0.608,
+      "elapsed_sec": 533.0,
+      "tokens_per_sec": 2696.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 177,
+      "loss": 0.6966,
+      "elapsed_sec": 536.1,
+      "tokens_per_sec": 2696.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 178,
+      "loss": 0.9951,
+      "elapsed_sec": 539.0,
+      "tokens_per_sec": 2696.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 179,
+      "loss": 0.5316,
+      "elapsed_sec": 542.1,
+      "tokens_per_sec": 2696.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 180,
+      "loss": 0.553,
+      "elapsed_sec": 545.1,
+      "tokens_per_sec": 2696.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 181,
+      "loss": 1.1084,
+      "elapsed_sec": 548.1,
+      "tokens_per_sec": 2697.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 182,
+      "loss": 0.6819,
+      "elapsed_sec": 551.0,
+      "tokens_per_sec": 2697.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 183,
+      "loss": 0.3327,
+      "elapsed_sec": 554.1,
+      "tokens_per_sec": 2697.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 184,
+      "loss": 0.5455,
+      "elapsed_sec": 557.1,
+      "tokens_per_sec": 2697.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 185,
+      "loss": 0.71,
+      "elapsed_sec": 560.1,
+      "tokens_per_sec": 2697.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 186,
+      "loss": 0.4963,
+      "elapsed_sec": 563.1,
+      "tokens_per_sec": 2697.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 187,
+      "loss": 0.3771,
+      "elapsed_sec": 566.1,
+      "tokens_per_sec": 2697.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 188,
+      "loss": 0.569,
+      "elapsed_sec": 569.1,
+      "tokens_per_sec": 2698.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 189,
+      "loss": 0.6098,
+      "elapsed_sec": 572.1,
+      "tokens_per_sec": 2698.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 190,
+      "loss": 0.6156,
+      "elapsed_sec": 575.1,
+      "tokens_per_sec": 2698.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 191,
+      "loss": 0.8116,
+      "elapsed_sec": 578.1,
+      "tokens_per_sec": 2698.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 192,
+      "loss": 0.7373,
+      "elapsed_sec": 581.4,
+      "tokens_per_sec": 2697.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 193,
+      "loss": 0.7496,
+      "elapsed_sec": 584.4,
+      "tokens_per_sec": 2697.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 194,
+      "loss": 0.7395,
+      "elapsed_sec": 587.4,
+      "tokens_per_sec": 2697.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 195,
+      "loss": 0.5611,
+      "elapsed_sec": 590.4,
+      "tokens_per_sec": 2697.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 196,
+      "loss": 0.6875,
+      "elapsed_sec": 593.4,
+      "tokens_per_sec": 2697.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 197,
+      "loss": 0.5259,
+      "elapsed_sec": 596.5,
+      "tokens_per_sec": 2697.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 198,
+      "loss": 0.5778,
+      "elapsed_sec": 599.5,
+      "tokens_per_sec": 2698.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 199,
+      "loss": 0.6278,
+      "elapsed_sec": 602.5,
+      "tokens_per_sec": 2698.0,
+      "vram_gb": 1.64
+    },
+    {
+      "step": 200,
+      "loss": 0.6123,
+      "elapsed_sec": 605.5,
+      "tokens_per_sec": 2698.0,
+      "vram_gb": 1.64
+    }
+  ]
 }
