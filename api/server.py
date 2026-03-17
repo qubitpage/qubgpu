@@ -89,6 +89,9 @@ model_state = {
     "loading": False,
 }
 
+# Reset stale loading state on startup (e.g. after server restart mid-load)
+model_state["loading"] = False
+
 
 # ──────────────────────────────────────────────────────────────────────
 # GPU Status
@@ -209,7 +212,7 @@ async def upload_dataset(file: UploadFile = File(...)):
 @app.post("/api/datasets/{dataset_id}/convert")
 async def convert_dataset(
     dataset_id: str,
-    tokenizer_name: str = Form("Qwen/Qwen2.5-Coder-7B-Instruct"),
+    tokenizer_name: str = Form("Qwen/Qwen2.5-Coder-1.5B-Instruct"),
     max_tokens: int = Form(256),
 ):
     jsonl_path = DATASETS_DIR / f"{dataset_id}.jsonl"
@@ -312,9 +315,9 @@ async def delete_dataset(dataset_id: str):
 @app.post("/api/training/start")
 async def start_training(
     dataset_id: str = Form(...),
-    model_name: str = Form("Qwen/Qwen2.5-Coder-7B-Instruct"),
+    model_name: str = Form("Qwen/Qwen2.5-Coder-1.5B-Instruct"),
     epochs: int = Form(3),
-    batch_size: int = Form(4),
+    batch_size: int = Form(2),
     learning_rate: float = Form(2e-4),
     lora_rank: int = Form(16),
     lora_alpha: int = Form(32),
@@ -565,7 +568,7 @@ async def stop_training():
 @app.post("/api/model/load")
 async def load_model(
     model_path: str = Form(""),
-    base_model: str = Form("Qwen/Qwen2.5-Coder-7B-Instruct"),
+    base_model: str = Form("Qwen/Qwen2.5-Coder-1.5B-Instruct"),
 ):
     if model_state["loading"]:
         raise HTTPException(409, "Model is already loading")
@@ -770,6 +773,19 @@ async def benchmark_results():
         with open(results_path) as f:
             return json.load(f)
     return {"error": "No benchmark results available. Run the benchmark first."}
+
+
+@app.get("/api/benchmarks/real")
+async def real_benchmark_results():
+    """Return the real A/B benchmark results from RTX 3090 testing."""
+    for p in [
+        Path("/opt/qubgpu/benchmarks/real_benchmark_results.json"),
+        Path(__file__).parent.parent / "benchmarks" / "real_benchmark_results.json",
+    ]:
+        if p.exists():
+            with open(p) as f:
+                return json.load(f)
+    return {"error": "No real benchmark results found."}
 
 
 # ──────────────────────────────────────────────────────────────────────
