@@ -86,6 +86,7 @@ model_state = {
     "model": None,
     "tokenizer": None,
     "model_name": None,
+    "adapter_name": "",
     "loading": False,
 }
 
@@ -393,12 +394,18 @@ def _run_training(
         tokenizer.pad_token = tokenizer.eos_token
 
     # Load model in 4-bit
+    from transformers import BitsAndBytesConfig
+    bnb_config = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_compute_dtype=torch.bfloat16,
+        bnb_4bit_use_double_quant=True,
+        bnb_4bit_quant_type="nf4",
+    )
     model = AutoModelForCausalLM.from_pretrained(
         model_name,
-        torch_dtype=torch.float16,
+        quantization_config=bnb_config,
         device_map="auto",
-        load_in_4bit=True,
-        trust_remote_code=True,
+        dtype=torch.bfloat16,
     )
 
     # Apply LoRA
@@ -582,21 +589,31 @@ async def load_model(
 
             tokenizer = AutoTokenizer.from_pretrained(base_model, trust_remote_code=True)
 
+            from transformers import BitsAndBytesConfig
+            bnb_config = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_compute_dtype=torch.bfloat16,
+                bnb_4bit_use_double_quant=True,
+                bnb_4bit_quant_type="nf4",
+            )
+
             if model_path and Path(model_path).exists():
                 # Load base + LoRA adapter
                 base = AutoModelForCausalLM.from_pretrained(
-                    base_model, torch_dtype=torch.float16, device_map="auto",
-                    load_in_4bit=True, trust_remote_code=True,
+                    base_model, quantization_config=bnb_config,
+                    device_map="auto", dtype=torch.bfloat16,
                 )
                 model = PeftModel.from_pretrained(base, model_path)
                 model_state["model_name"] = f"{base_model} + {Path(model_path).name}"
+                model_state["adapter_name"] = Path(model_path).name
             else:
                 # Load base model only
                 model = AutoModelForCausalLM.from_pretrained(
-                    base_model, torch_dtype=torch.float16, device_map="auto",
-                    load_in_4bit=True, trust_remote_code=True,
+                    base_model, quantization_config=bnb_config,
+                    device_map="auto", dtype=torch.bfloat16,
                 )
                 model_state["model_name"] = base_model
+                model_state["adapter_name"] = ""
 
             model.eval()
             model_state["model"] = model
@@ -628,6 +645,7 @@ async def model_status():
         "loaded": model_state["loaded"],
         "loading": model_state["loading"],
         "model_name": model_state["model_name"],
+        "active_adapter": model_state.get("adapter_name", ""),
         "adapters": adapters,
     }
 
@@ -650,10 +668,15 @@ async def chat(request: Request):
     tokenizer = model_state["tokenizer"]
 
     try:
-        input_ids = tokenizer.apply_chat_template(
+        inputs = tokenizer.apply_chat_template(
             messages, tokenize=True, add_generation_prompt=True,
             return_tensors="pt",
-        ).to(model.device)
+        )
+        # Handle both tensor and BatchEncoding returns
+        if hasattr(inputs, 'input_ids'):
+            input_ids = inputs.input_ids.to(model.device)
+        else:
+            input_ids = inputs.to(model.device)
     except Exception:
         text = "\n".join(m.get("content", "") for m in messages)
         input_ids = tokenizer.encode(text, return_tensors="pt").to(model.device)
@@ -686,7 +709,7 @@ async def chat(request: Request):
     else:
         with torch.no_grad():
             outputs = model.generate(
-                input_ids,
+                input_ids=input_ids,
                 max_new_tokens=max_tokens,
                 temperature=max(temperature, 0.01),
                 do_sample=temperature > 0,
@@ -786,6 +809,19 @@ async def real_benchmark_results():
             with open(p) as f:
                 return json.load(f)
     return {"error": "No real benchmark results found."}
+
+
+@app.get("/api/training/log")
+async def training_log():
+    """Return the training loss log for visualization."""
+    for p in [
+        Path("/opt/qubgpu/logs/large_training.json"),
+        Path(__file__).parent.parent / "logs" / "large_training.json",
+    ]:
+        if p.exists():
+            with open(p) as f:
+                return json.load(f)
+    return {"error": "No training log found.", "steps": []}
 
 
 # ──────────────────────────────────────────────────────────────────────
