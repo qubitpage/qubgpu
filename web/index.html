@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QubGPU — Neural Datagram Protocol Platform</title>
+<style>
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#1c2129;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--green:#7ee787;--purple:#d2a8ff;--orange:#f0883e;--red:#f85149;--radius:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);padding:20px 0;position:fixed;height:100vh;overflow-y:auto;z-index:100}
+.sidebar .logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:15px}
+.sidebar .logo h2{font-size:1.4em;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sidebar .logo small{color:var(--muted);font-size:0.75em}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--muted);cursor:pointer;transition:all .15s;border-left:3px solid transparent;font-size:0.92em}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(88,166,255,0.08)}
+.nav-item .icon{font-size:1.2em;width:24px;text-align:center}
+.main{margin-left:240px;flex:1;padding:30px;max-width:1200px}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:1.8em;margin-bottom:5px}
+h1+.subtitle{color:var(--muted);margin-bottom:25px;font-size:0.95em}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.card h3{color:var(--accent);margin-bottom:12px;font-size:1.05em}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px;text-align:center}
+.stat-card .value{font-size:1.8em;font-weight:700;color:var(--green);font-family:'JetBrains Mono',monospace}
+.stat-card .label{color:var(--muted);font-size:0.8em;margin-top:4px}
+.btn{padding:8px 18px;border:none;border-radius:6px;cursor:pointer;font-size:0.9em;font-weight:600;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#4c9aff}
+.btn-success{background:var(--green);color:#0d1117}
+.btn-danger{background:var(--red);color:#fff}
+.btn-outline{background:none;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:0.5;cursor:not-allowed}
+.btn-sm{padding:5px 12px;font-size:0.82em}
+input[type=text],input[type=number],select,textarea{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:6px;font-size:0.9em;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+label{display:block;color:var(--muted);font-size:0.82em;margin-bottom:4px;font-weight:600}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-group{margin-bottom:12px}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:0.75em;font-weight:600}
+.badge-green{background:rgba(126,231,135,0.15);color:var(--green)}
+.badge-blue{background:rgba(88,166,255,0.15);color:var(--accent)}
+.badge-orange{background:rgba(240,136,62,0.15);color:var(--orange)}
+.badge-red{background:rgba(248,81,73,0.15);color:var(--red)}
+.badge-purple{background:rgba(210,168,255,0.15);color:var(--purple)}
+/* Upload area */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:40px;text-align:center;cursor:pointer;transition:all .2s}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);background:rgba(88,166,255,0.05)}
+.upload-zone .icon{font-size:2.5em;margin-bottom:10px}
+.upload-zone p{color:var(--muted)}
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:0.9em}
+th{text-align:left;padding:8px 12px;color:var(--muted);border-bottom:1px solid var(--border);font-size:0.82em;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+td{padding:8px 12px;border-bottom:1px solid var(--border)}
+tr:hover{background:var(--surface2)}
+/* Chat */
+.chat-container{display:flex;flex-direction:column;height:calc(100vh - 120px)}
+.chat-messages{flex:1;overflow-y:auto;padding:15px 0}
+.msg{margin-bottom:16px;display:flex;gap:12px}
+.msg .avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.8em;font-weight:700;flex-shrink:0}
+.msg.user .avatar{background:var(--accent);color:#fff}
+.msg.assistant .avatar{background:var(--purple);color:#fff}
+.msg .content{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;max-width:80%;line-height:1.6;font-size:0.92em}
+.msg .content pre{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:10px;margin:8px 0;overflow-x:auto;font-size:0.85em}
+.msg .content code{background:var(--bg);padding:2px 5px;border-radius:3px;font-size:0.88em;color:var(--purple)}
+.chat-input{display:flex;gap:10px;padding:15px 0;border-top:1px solid var(--border)}
+.chat-input textarea{flex:1;resize:none;min-height:50px;max-height:150px;font-family:inherit}
+/* Progress bar */
+.progress-bar{width:100%;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;margin:8px 0}
+.progress-bar .fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:4px;transition:width .3s}
+/* Loss chart */
+.chart-container{position:relative;height:200px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden}
+.chart-container canvas{width:100%!important;height:100%!important}
+/* Packet visualizer */
+.packet-hex{font-family:'JetBrains Mono',monospace;font-size:0.82em;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:10px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+.packet-field{display:inline-block;padding:4px 8px;border-radius:3px;margin:0 1px}
+.pf-pre{background:rgba(126,231,135,0.15);color:var(--green)}
+.pf-src{background:rgba(88,166,255,0.15);color:var(--accent)}
+.pf-dst{background:rgba(240,136,62,0.15);color:var(--orange)}
+.pf-typ{background:rgba(210,168,255,0.15);color:var(--purple)}
+.pf-len{background:rgba(139,148,158,0.15);color:var(--muted)}
+.pf-payload{background:rgba(139,148,158,0.08);color:var(--text)}
+.pf-crc{background:rgba(248,81,73,0.15);color:var(--red)}
+/* Toast notification */
+.toast{position:fixed;top:20px;right:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 20px;z-index:9999;transform:translateY(-100px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:var(--green)}
+.toast.error{border-color:var(--red)}
+/* Model selector */
+.model-selector{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px;margin-bottom:15px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.model-selector .status-dot{width:10px;height:10px;border-radius:50%}
+.model-selector .status-dot.online{background:var(--green)}
+.model-selector .status-dot.offline{background:var(--red)}
+.model-selector .status-dot.loading{background:var(--orange);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.hidden{display:none!important}
+@media(max-width:768px){
+  .sidebar{width:60px;padding:10px 0}
+  .sidebar .logo h2,.sidebar .nav-item span,.sidebar .logo small{display:none}
+  .nav-item{padding:12px 0;justify-content:center}
+  .main{margin-left:60px;padding:15px}
+  .form-row{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="logo">
+    <h2>QubGPU</h2>
+    <small>Neural Datagram Protocol</small>
+  </div>
+  <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+    <span class="icon">📊</span><span>Dashboard</span>
+  </div>
+  <div class="nav-item" data-page="datasets" onclick="showPage('datasets')">
+    <span class="icon">📁</span><span>Datasets</span>
+  </div>
+  <div class="nav-item" data-page="training" onclick="showPage('training')">
+    <span class="icon">🧠</span><span>Training</span>
+  </div>
+  <div class="nav-item" data-page="chat" onclick="showPage('chat')">
+    <span class="icon">💬</span><span>Chat</span>
+  </div>
+  <div class="nav-item" data-page="protocol" onclick="showPage('protocol')">
+    <span class="icon">📡</span><span>Protocol Lab</span>
+  </div>
+  <div class="nav-item" data-page="benchmarks" onclick="showPage('benchmarks')">
+    <span class="icon">⚡</span><span>Benchmarks</span>
+  </div>
+  <div class="nav-item" data-page="router" onclick="showPage('router')">
+    <span class="icon">🔀</span><span>Neural Router</span>
+  </div>
+  <div class="nav-item" data-page="docs" onclick="showPage('docs')">
+    <span class="icon">📚</span><span>Documentation</span>
+  </div>
+  <div class="nav-item" data-page="guide" onclick="showPage('guide')">
+    <span class="icon">🗺️</span><span>Upload Guide</span>
+  </div>
+  <div class="nav-item" onclick="window.open('/whitepaper.html','_blank')">
+    <span class="icon">📄</span><span>Whitepaper</span>
+  </div>
+  <div class="nav-item" onclick="window.open('https://github.com/qubitpage/qubgpu','_blank')">
+    <span class="icon">🐙</span><span>GitHub</span>
+  </div>
+</div>
+
+<div class="main">
+<!-- ═══════════ DASHBOARD ═══════════ -->
+<div id="page-dashboard" class="page active">
+  <h1>Dashboard</h1>
+  <p class="subtitle">QubGPU Neural Datagram Protocol Platform</p>
+
+  <div class="stats-row" id="gpu-stats">
+    <div class="stat-card"><div class="value" id="stat-gpu">—</div><div class="label">GPU</div></div>
+    <div class="stat-card"><div class="value" id="stat-vram">—</div><div class="label">VRAM</div></div>
+    <div class="stat-card"><div class="value" id="stat-cuda">—</div><div class="label">CUDA</div></div>
+    <div class="stat-card"><div class="value" id="stat-datasets">—</div><div class="label">Datasets</div></div>
+    <div class="stat-card"><div class="value" id="stat-training">—</div><div class="label">Training</div></div>
+  </div>
+
+  <div class="card">
+    <h3>Knowledge Packet Format</h3>
+    <div style="display:flex;gap:0;font-family:monospace;font-size:0.85em;margin:10px 0;flex-wrap:wrap">
+      <div class="packet-field pf-pre" style="padding:10px 14px">0xAA<br><small>PRE</small></div>
+      <div class="packet-field pf-src" style="padding:10px 14px">SRC<br><small>8bit</small></div>
+      <div class="packet-field pf-dst" style="padding:10px 14px">DST<br><small>8bit</small></div>
+      <div class="packet-field pf-typ" style="padding:10px 14px">TYP<br><small>8bit</small></div>
+      <div class="packet-field pf-len" style="padding:10px 14px">LEN<br><small>16bit</small></div>
+      <div class="packet-field pf-payload" style="padding:10px 30px">PAYLOAD<br><small>var</small></div>
+      <div class="packet-field pf-crc" style="padding:10px 14px">CRC-16<br><small>16bit</small></div>
+    </div>
+    <p style="color:var(--muted);font-size:0.85em">6-byte header + variable payload + 2-byte CRC. Overhead: 8 bytes. Efficiency: 94-99.6%</p>
+  </div>
+
+  <div class="card">
+    <h3>Quick Links</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="window.open('/whitepaper.html')">📄 Whitepaper</button>
+      <button class="btn btn-outline" onclick="window.open('https://github.com/qubitpage/qubgpu')">🐙 GitHub</button>
+      <button class="btn btn-outline" onclick="showPage('docs')">📚 Documentation</button>
+      <button class="btn btn-outline" onclick="showPage('guide')">🗺️ Upload Guide</button>
+      <button class="btn btn-outline" onclick="showPage('protocol')">📡 Protocol Lab</button>
+      <button class="btn btn-outline" onclick="showPage('datasets')">📁 Upload Dataset</button>
+    </div>
+  </div>
+
+  <div class="card" style="border-color:var(--green)">
+    <h3 style="color:var(--green)">Real Benchmark Results (RTX 3090, 1,108 Examples)</h3>
+    <p style="color:var(--muted);font-size:0.85em;margin-bottom:12px">Tested with Qwen2.5-Coder-1.5B on real workspace code — not synthetic data</p>
+    <div class="stats-row">
+      <div class="stat-card"><div class="value" style="color:var(--green)">4.7×</div><div class="label">Data Loading Speedup</div></div>
+      <div class="stat-card"><div class="value" style="color:var(--accent)">5.7×</div><div class="label">Token Throughput</div></div>
+      <div class="stat-card"><div class="value" style="color:var(--orange)">7.1%</div><div class="label">Training Faster</div></div>
+      <div class="stat-card"><div class="value" style="color:var(--purple)">0.819</div><div class="label">Best Quality Score</div></div>
+    </div>
+    <table style="font-size:0.85em;margin-top:8px">
+      <tr><th>Metric</th><th>Traditional</th><th>NDP Zero-Copy</th><th>Result</th></tr>
+      <tr><td>Samples/sec</td><td>578</td><td>2,719</td><td style="color:var(--green);font-weight:700">4.7× faster</td></tr>
+      <tr><td>Tokens/sec</td><td>108,243</td><td>613,646</td><td style="color:var(--green);font-weight:700">5.7× faster</td></tr>
+      <tr><td>Training tokens/sec</td><td>1,176</td><td>1,259</td><td style="color:var(--green);font-weight:700">7.1% faster</td></tr>
+      <tr><td>Quality (NDP+CRC-Drop)</td><td>0.650</td><td>0.819</td><td style="color:var(--green);font-weight:700">+26% better</td></tr>
+      <tr><td>Peak GPU Memory</td><td>14.68 GB</td><td>14.68 GB</td><td>Same</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════ DATASETS ═══════════ -->
+<div id="page-datasets" class="page">
+  <h1>Datasets</h1>
+  <p class="subtitle">Upload, convert, and manage training datasets</p>
+
+  <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+    <div class="icon">📤</div>
+    <p><strong>Drop JSONL file here</strong> or click to browse</p>
+    <p style="font-size:0.8em;margin-top:5px">Supports .jsonl files with {instruction, output} pairs</p>
+    <input type="file" id="file-input" accept=".jsonl,.json,.csv,.txt" style="display:none" onchange="uploadFile(this.files[0])">
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Your Datasets</h3>
+    <div id="datasets-list">
+      <p style="color:var(--muted)">Loading...</p>
+    </div>
+  </div>
+
+  <!-- Preview modal -->
+  <div id="preview-modal" class="card hidden" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 id="preview-title">Dataset Preview</h3>
+      <button class="btn btn-sm btn-outline" onclick="document.getElementById('preview-modal').classList.add('hidden')">✕ Close</button>
+    </div>
+    <div id="preview-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════ TRAINING ═══════════ -->
+<div id="page-training" class="page">
+  <h1>Training</h1>
+  <p class="subtitle">Train models with the QubGPU protocol</p>
+
+  <div id="training-config" class="card">
+    <h3>Training Configuration</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Dataset</label>
+        <select id="train-dataset"><option value="">Select dataset...</option></select>
+      </div>
+      <div class="form-group">
+        <label>Base Model</label>
+        <select id="train-model">
+          <option value="Qwen/Qwen2.5-Coder-7B-Instruct">Qwen2.5-Coder-7B</option>
+          <option value="Qwen/Qwen2.5-Coder-3B-Instruct">Qwen2.5-Coder-3B</option>
+          <option value="Qwen/Qwen2.5-Coder-1.5B-Instruct">Qwen2.5-Coder-1.5B</option>
+          <option value="microsoft/phi-2">Phi-2 (2.7B)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Epochs</label><input type="number" id="train-epochs" value="3" min="1" max="100"></div>
+      <div class="form-group"><label>Batch Size</label><input type="number" id="train-batch" value="4" min="1" max="64"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Learning Rate</label><input type="text" id="train-lr" value="2e-4"></div>
+      <div class="form-group"><label>Max Seq Length</label><input type="number" id="train-maxlen" value="2048" min="128" max="8192"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>LoRA Rank</label><input type="number" id="train-lora-r" value="16" min="4" max="128"></div>
+      <div class="form-group"><label>LoRA Alpha</label><input type="number" id="train-lora-a" value="32" min="8" max="256"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>CRC Drop Rate (0-0.2)</label><input type="number" id="train-crc-drop" value="0" min="0" max="0.2" step="0.01"></div>
+      <div class="form-group"><label>Data Format</label>
+        <select id="train-format">
+          <option value="qubgpu">QubGPU Protocol (.qubgpu)</option>
+          <option value="jsonl">Standard JSONL</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:10px">
+      <button class="btn btn-primary" onclick="startTraining()" id="btn-start-training">🚀 Start Training</button>
+    </div>
+  </div>
+
+  <div id="training-monitor" class="card hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
+      <h3>Training Progress</h3>
+      <div>
+        <span id="training-status-badge" class="badge badge-blue">Idle</span>
+        <button class="btn btn-sm btn-danger" onclick="stopTraining()" id="btn-stop" style="margin-left:8px">⏹ Stop</button>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="fill" id="training-progress" style="width:0%"></div></div>
+    <div class="stats-row" style="margin-top:15px">
+      <div class="stat-card"><div class="value" id="t-epoch">0/0</div><div class="label">Epoch</div></div>
+      <div class="stat-card"><div class="value" id="t-loss">—</div><div class="label">Loss</div></div>
+      <div class="stat-card"><div class="value" id="t-speed">—</div><div class="label">Samples/sec</div></div>
+      <div class="stat-card"><div class="value" id="t-elapsed">—</div><div class="label">Elapsed</div></div>
+      <div class="stat-card"><div class="value" id="t-gpu-util">—</div><div class="label">GPU %</div></div>
+      <div class="stat-card"><div class="value" id="t-gpu-mem">—</div><div class="label">VRAM</div></div>
+    </div>
+    <div class="chart-container" style="margin-top:15px">
+      <canvas id="loss-chart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ CHAT ═══════════ -->
+<div id="page-chat" class="page">
+  <h1>Chat</h1>
+  <p class="subtitle">Test your trained model</p>
+
+  <div class="model-selector" id="model-selector">
+    <div class="status-dot" id="model-dot"></div>
+    <span id="model-status-text">No model loaded</span>
+    <select id="chat-model-select" style="width:auto;flex:1">
+      <option value="Qwen/Qwen2.5-Coder-7B-Instruct">Qwen2.5-Coder-7B (base)</option>
+      <option value="Qwen/Qwen2.5-Coder-3B-Instruct">Qwen2.5-Coder-3B (base)</option>
+      <option value="Qwen/Qwen2.5-Coder-1.5B-Instruct">Qwen2.5-Coder-1.5B (base)</option>
+    </select>
+    <select id="chat-adapter-select" style="width:auto">
+      <option value="">No adapter (base only)</option>
+    </select>
+    <button class="btn btn-primary btn-sm" onclick="loadModel()" id="btn-load-model">Load Model</button>
+  </div>
+
+  <div class="chat-container">
+    <div class="chat-messages" id="chat-messages">
+      <div class="msg assistant">
+        <div class="avatar">Q</div>
+        <div class="content">Hello! I'm the QubGPU assistant. Load a model and start chatting. You can use a base model or a fine-tuned LoRA adapter.</div>
+      </div>
+    </div>
+    <div class="chat-input">
+      <textarea id="chat-input" placeholder="Type your message..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+      <button class="btn btn-primary" onclick="sendMessage()" id="btn-send">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PROTOCOL LAB ═══════════ -->
+<div id="page-protocol" class="page">
+  <h1>Protocol Lab</h1>
+  <p class="subtitle">Encode text into Knowledge Packets and inspect the binary format</p>
+
+  <div class="card">
+    <h3>Packet Encoder</h3>
+    <div class="form-group">
+      <label>Input Text</label>
+      <textarea id="proto-input" rows="3" placeholder="Enter text to encode as a Knowledge Packet...">Hello, Neural Datagram Protocol!</textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Source</label>
+        <select id="proto-src">
+          <option>TEXT_CORPUS</option><option>CODE_REPO</option><option>IMAGE_DATA</option>
+          <option>AUDIO_DATA</option><option>GRADIENT</option><option>SYSTEM_PROMPT</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Destination</label>
+        <select id="proto-dst">
+          <option>BROADCAST</option><option>EMBEDDING</option><option>ATTENTION</option>
+          <option>FFN</option><option>OUTPUT_HEAD</option><option>LORA_ADAPTER</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="encodePacket()">📡 Encode Packet</button>
+
+    <div id="proto-result" class="hidden" style="margin-top:15px">
+      <div class="packet-hex" id="proto-hex"></div>
+      <div class="stats-row" style="margin-top:10px">
+        <div class="stat-card"><div class="value" id="proto-total">—</div><div class="label">Total Bytes</div></div>
+        <div class="stat-card"><div class="value" id="proto-payload">—</div><div class="label">Payload Bytes</div></div>
+        <div class="stat-card"><div class="value" id="proto-efficiency">—</div><div class="label">Efficiency</div></div>
+      </div>
+      <div style="margin-top:10px">
+        <h4 style="color:var(--muted);font-size:0.85em;margin-bottom:8px">Field Breakdown</h4>
+        <div id="proto-fields" style="font-family:monospace;font-size:0.85em"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Protocol Benchmark</h3>
+    <button class="btn btn-outline" onclick="runBenchmark()" id="btn-bench">⚡ Run Benchmark</button>
+    <div id="bench-result" class="hidden" style="margin-top:12px">
+      <div class="stats-row">
+        <div class="stat-card"><div class="value" id="bench-ser">—</div><div class="label">Serialize/sec</div></div>
+        <div class="stat-card"><div class="value" id="bench-deser">—</div><div class="label">Deserialize/sec</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ═══════════ BENCHMARKS ═══════════ -->
+<div id="page-benchmarks" class="page">
+  <h1>Benchmark Results</h1>
+  <p class="subtitle">NDP protocol performance across text, image, and audio data</p>
+
+  <div id="bench-loading"><p style="color:var(--muted)">Loading benchmark results...</p></div>
+
+  <div id="bench-content" class="hidden">
+    <div class="stats-row">
+      <div class="stat-card"><div class="value" id="b-ser-speed">—</div><div class="label">Serialization Speedup</div></div>
+      <div class="stat-card"><div class="value" id="b-size-ratio">—</div><div class="label">Storage Efficiency</div></div>
+      <div class="stat-card"><div class="value" id="b-combined">—</div><div class="label">Combined Gain</div></div>
+      <div class="stat-card"><div class="value" id="b-crc">—</div><div class="label">CRC Detection</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Data Type Comparison</h3>
+      <table>
+        <thead><tr><th>Type</th><th>JSONL Size</th><th>NDP Size</th><th>Savings</th><th>Read Speedup</th><th>Write Speedup</th></tr></thead>
+        <tbody id="b-table"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Storage Comparison</h3>
+      <div id="b-bars" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h3>Per-Packet Throughput</h3>
+      <div class="stats-row">
+        <div class="stat-card"><div class="value" id="b-pkt-ser">—</div><div class="label">NDP Serialize/sec</div></div>
+        <div class="stat-card"><div class="value" id="b-pkt-deser">—</div><div class="label">NDP Deserialize/sec</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════ NEURAL ROUTER ═══════════ -->
+<div id="page-router" class="page">
+  <h1>Neural Router</h1>
+  <p class="subtitle">Direct Knowledge Injection — Like a Router Routes Packets, Not Like a Student Studies Books</p>
+
+  <div class="stats-row" id="router-stats">
+    <div class="stat-card"><div class="value" id="rs-packets">0</div><div class="label">Packets Injected</div></div>
+    <div class="stat-card"><div class="value" id="rs-entries">0</div><div class="label">Knowledge Entries</div></div>
+    <div class="stat-card"><div class="value" id="rs-time">0ms</div><div class="label">Total Inject Time</div></div>
+    <div class="stat-card"><div class="value" id="rs-memory">0MB</div><div class="label">Memory Bank</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <!-- Text Injection -->
+    <div class="card">
+      <h3>📝 Inject Text Knowledge</h3>
+      <p style="color:var(--muted);font-size:0.85em;margin-bottom:12px">Instantly encode text into associative memory — no training needed</p>
+      <div class="form-group">
+        <label>Knowledge Text</label>
+        <textarea id="inject-text" rows="4" placeholder="Enter knowledge to inject... e.g. 'The NVIDIA RTX 3090 has 10496 CUDA cores'"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="injectText()">⚡ Inject Text</button>
+      <div id="inject-text-result" style="margin-top:10px;font-size:0.85em"></div>
+    </div>
+
+    <!-- Fact Injection -->
+    <div class="card">
+      <h3>🎯 Inject Fact (ROME-style)</h3>
+      <p style="color:var(--muted);font-size:0.85em;margin-bottom:12px">Surgical rank-1 weight update targeting specific neurons</p>
+      <div class="form-row">
+        <div class="form-group"><label>Subject</label><input type="text" id="fact-subject" placeholder="Paris"></div>
+        <div class="form-group"><label>Relation</label><input type="text" id="fact-relation" placeholder="is_capital_of"></div>
+      </div>
+      <div class="form-group"><label>Object</label><input type="text" id="fact-object" placeholder="France"></div>
+      <button class="btn btn-success" onclick="injectFact()">🎯 Inject Fact</button>
+      <div id="inject-fact-result" style="margin-top:10px;font-size:0.85em"></div>
+    </div>
+  </div>
+
+  <!-- Memory Query -->
+  <div class="card">
+    <h3>🔍 Query Associative Memory</h3>
+    <p style="color:var(--muted);font-size:0.85em;margin-bottom:12px">CAM-style parallel lookup — retrieves stored knowledge via cosine similarity</p>
+    <div style="display:flex;gap:10px">
+      <input type="text" id="query-text" placeholder="Ask anything... e.g. 'What are CUDA cores?'" style="flex:1">
+      <button class="btn btn-primary" onclick="queryMemory()">🔍 Query</button>
+    </div>
+    <div id="query-result" style="margin-top:12px"></div>
+  </div>
+
+  <!-- Benchmark -->
+  <div class="card">
+    <h3>📊 Neural Router vs Traditional Training</h3>
+    <button class="btn btn-outline" onclick="runRouterBenchmark()">▶ Run Speed Comparison</button>
+    <button class="btn btn-outline" onclick="loadNDPv2Results()" style="margin-left:8px">📊 Load PoC Results</button>
+    <div id="router-benchmark" style="margin-top:15px"></div>
+  </div>
+
+  <!-- Architecture Diagram -->
+  <div class="card">
+    <h3>🏗️ Neural Router Architecture</h3>
+    <pre style="background:var(--bg);padding:15px;border-radius:6px;font-size:0.8em;overflow-x:auto;color:var(--green)">╔══════════════════════════════════════════════════════════════════════════╗
+║                           NEURAL ROUTER                                 ║
+║                                                                         ║
+║   ┌──────────┐    ┌───────────┐    ┌──────────────┐    ┌────────────┐  ║
+║   │ INGRESS  │───▶│  ROUTING  │───▶│  FORWARDING  │───▶│  EGRESS    │  ║
+║   │ PIPELINE │    │   TABLE   │    │    ENGINE     │    │  PIPELINE  │  ║
+║   │          │    │ (CAM/TCAM)│    │              │    │            │  ║
+║   │ • CRC-32 │    │           │    │ • OVERWRITE  │    │ • Verify   │  ║
+║   │ • Defrag │    │ • Layer   │    │ • BLEND      │    │ • Flush    │  ║
+║   │ • Decode │    │ • Module  │    │ • RANK1      │    │ • Cache    │  ║
+║   │ • Align  │    │ • Neuron  │    │ • IMPRINT    │    │ • Confirm  │  ║
+║   └──────────┘    └───────────┘    │ • HOPFIELD   │    └────────────┘  ║
+║                                    └──────────────┘                     ║
+║                                                                         ║
+║   ┌──────────────────────────────────────────────────────────────────┐  ║
+║   │              ASSOCIATIVE MEMORY BANK (GPU-Resident)              │  ║
+║   │   [Key₁|Val₁]  [Key₂|Val₂]  ...  [Keyₙ|Valₙ]                  │  ║
+║   │   Capacity: 8M entries @ 768-dim on RTX 3090 (24GB)             │  ║
+║   │   Retrieval: &lt;1ms via Tensor Core matrix multiply               │  ║
+║   └──────────────────────────────────────────────────────────────────┘  ║
+╚══════════════════════════════════════════════════════════════════════════╝</pre>
+  </div>
+</div>
+
+<!-- ═══════════ DOCUMENTATION ═══════════ -->
+<div id="page-docs" class="page">
+  <h1>Documentation</h1>
+  <p class="subtitle">Deep technical reference for the QubGPU Neural Datagram Protocol</p>
+
+  <div class="card" style="border-color:var(--accent)">
+    <h3 style="color:var(--accent)">What is NDP?</h3>
+    <p>The Neural Datagram Protocol (NDP) is a <strong>binary packet format</strong> that eliminates software layer overhead in AI model training. Instead of the traditional pipeline where training data goes through JSON parsing → Python tokenization → tensor conversion on every batch, NDP <strong>pre-tokenizes data once</strong> into a GPU-aligned binary format that can be memory-mapped and fed directly to the GPU.</p>
+    <p style="margin-top:8px">The core insight: <em>tokenization is expensive and redundant</em>. Models with 150K+ vocabularies (like Qwen) require complex BPE algorithms, regex splitting, and vocabulary lookups — and this happens on the CPU, on every batch, on every epoch. NDP does this once at write time.</p>
+  </div>
+
+  <div class="card">
+    <h3>The Problem: Too Many Software Layers</h3>
+    <p>Current AI training pipelines route data through 6 transformation layers before it reaches the GPU:</p>
+    <pre style="background:var(--bg);padding:16px;border-radius:8px;font-size:0.82em;overflow-x:auto;line-height:1.5">
+TRADITIONAL PIPELINE (per batch, per epoch):
+  Disk (JSONL text) → json.loads() → Python dict
+  → tokenizer.encode() → Python list[int]      ← CPU-heavy BPE algorithm
+  → torch.tensor() → CPU tensor
+  → .to('cuda') → GPU tensor                   ← PCIe DMA transfer
+  → model.forward() → loss                     ← GPU compute
+
+NDP PIPELINE (per batch, per epoch):
+  Disk (.qubgpu binary, mmap'd) → struct.unpack → int32 tensor
+  → pin_memory → GPU tensor                    ← DMA transfer
+  → model.forward() → loss                     ← GPU compute
+
+Result: 3 steps instead of 6. No tokenizer in the hot path.</pre>
+  </div>
+
+  <div class="card">
+    <h3>How NVIDIA GPUs Handle Data</h3>
+    <p>Modern NVIDIA GPUs (Ampere, Ada Lovelace, Hopper) have a deep memory hierarchy. Data aligned to these boundaries transfers more efficiently:</p>
+    <table style="font-size:0.85em">
+      <tr><th>Component</th><th>Alignment</th><th>Bandwidth</th><th>NDP Strategy</th></tr>
+      <tr><td>32-thread warp</td><td>128 bytes</td><td>—</td><td>Payloads aligned to 128B</td></tr>
+      <tr><td>L1 cache line</td><td>128 bytes</td><td>~19 TB/s</td><td>8-byte header fits in 1 line</td></tr>
+      <tr><td>L2 cache line</td><td>128 bytes</td><td>~2 TB/s</td><td>Small packets fit in 1 line</td></tr>
+      <tr><td>GDDR6X bus</td><td>32 bytes</td><td>936 GB/s</td><td>All fields naturally aligned</td></tr>
+      <tr><td>PCIe Gen4 x16</td><td>128B TLP</td><td>32 GB/s</td><td>Packet batches fill TLPs</td></tr>
+      <tr><td>Tensor Core (WMMA)</td><td>64 bytes</td><td>—</td><td>FP16/BF16 payloads aligned</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Protocol Stack: NDP Packet Format</h3>
+    <pre style="background:var(--bg);padding:12px;border-radius:8px;font-size:0.82em;overflow-x:auto">
+┌──────┬──────┬──────┬──────┬────────┬──────────────┬────────┐
+│ 0xAA │ SRC  │ DST  │ TYP  │ LEN    │  PAYLOAD     │ CRC-16 │
+│ 1B   │ 1B   │ 1B   │ 1B   │ 2B BE  │  variable    │ 2B BE  │
+└──────┴──────┴──────┴──────┴────────┴──────────────┴────────┘
+Header: 6 bytes | CRC: 2 bytes | Fixed overhead: 8 bytes
+
+Token Payload: [GROUP_ID:u16][SEQ_NUM:u16][TOKEN_0:i32][TOKEN_1:i32]...</pre>
+    <table style="font-size:0.82em;margin-top:8px">
+      <tr><th>Field</th><th>Bytes</th><th>Description</th></tr>
+      <tr><td>PREAMBLE</td><td>1</td><td>0xAA sync marker (like Ethernet preamble)</td></tr>
+      <tr><td>SRC</td><td>1</td><td>TEXT_CORPUS / CODE_REPO / IMAGE_DATA / AUDIO / GRADIENT / SYSTEM_PROMPT</td></tr>
+      <tr><td>DST</td><td>1</td><td>EMBEDDING / ATTENTION / FFN / OUTPUT_HEAD / LORA_ADAPTER / BROADCAST</td></tr>
+      <tr><td>TYP</td><td>1</td><td>TOKEN_IDS / RAW_UTF8 / FLOAT16 / INT8_QUANT / SPARSE_IDX / BFLOAT16</td></tr>
+      <tr><td>LEN</td><td>2</td><td>Payload length (big-endian), max 65535</td></tr>
+      <tr><td>PAYLOAD</td><td>var</td><td>Pre-tokenized int32 tokens with 4B group header</td></tr>
+      <tr><td>CRC-16</td><td>2</td><td>CRC-16/CCITT — drop semantics (corrupted packets silently dropped)</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>CRC-Drop: Regularization by Design</h3>
+    <p>Like UDP in network protocols, NDP uses <strong>drop semantics</strong>: if a packet fails CRC validation, it is silently dropped. Our benchmarks discovered that a 5% CRC drop rate actually <strong>improves model quality</strong> (0.819 vs 0.681), acting as natural data augmentation similar to dropout regularization.</p>
+    <table style="font-size:0.85em">
+      <tr><th>CRC Drop Rate</th><th>Model Quality</th><th>Effect</th></tr>
+      <tr><td>0% (no drops)</td><td>0.681</td><td>Standard training</td></tr>
+      <tr><td>5% (random drops)</td><td><strong style="color:var(--green)">0.819</strong></td><td>Best quality — acts as regularization</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>NVIDIA Protocols vs NDP</h3>
+    <p>NDP is complementary to NVIDIA's existing data movement technologies:</p>
+    <table style="font-size:0.85em">
+      <tr><th>NVIDIA Technology</th><th>Purpose</th><th>NDP Relationship</th></tr>
+      <tr><td>NVLink (900 GB/s)</td><td>GPU↔GPU interconnect</td><td>NDP operates above — data format, not transport</td></tr>
+      <tr><td>PCIe Gen4/5</td><td>CPU↔GPU bus</td><td>NDP reduces what crosses the bus (no CPU tokenization)</td></tr>
+      <tr><td>GPUDirect Storage</td><td>NVMe → GPU DMA</td><td>GDS could accelerate .qubgpu reads further</td></tr>
+      <tr><td>DALI</td><td>GPU data preprocessing</td><td>DALI handles images; NDP handles text/tokens</td></tr>
+      <tr><td>cuFile API</td><td>Direct file I/O to GPU</td><td>Future: cuFile could read .qubgpu directly to GPU memory</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Compatibility</h3>
+    <table style="font-size:0.85em">
+      <tr><th>Platform</th><th>Status</th><th>Notes</th></tr>
+      <tr><td>Any HuggingFace model</td><td><span class="badge badge-green">Compatible</span></td><td>Any model's tokenizer can generate .qubgpu files</td></tr>
+      <tr><td>NVIDIA GPUs (Volta+)</td><td><span class="badge badge-green">Tested</span></td><td>Verified on RTX 3090 (Ampere)</td></tr>
+      <tr><td>AMD GPUs (ROCm)</td><td><span class="badge badge-orange">Untested</span></td><td>PyTorch ROCm backend should work</td></tr>
+      <tr><td>Apple Silicon</td><td><span class="badge badge-orange">Untested</span></td><td>mmap + MPS should work</td></tr>
+      <tr><td>CPU-only</td><td><span class="badge badge-green">Compatible</span></td><td>Works but no GPU acceleration</td></tr>
+      <tr><td>Multi-GPU (DDP)</td><td><span class="badge badge-blue">Planned</span></td><td>Standard Dataset interface is compatible</td></tr>
+      <tr><td>Existing JSONL datasets</td><td><span class="badge badge-green">Compatible</span></td><td>One-command conversion</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>How This Could Improve Current Training</h3>
+    <ul style="color:var(--muted);font-size:0.9em;line-height:2">
+      <li><strong>Faster data loading:</strong> 4.7× speedup eliminates the tokenization bottleneck</li>
+      <li><strong>Reduced CPU usage:</strong> No Python tokenizer running per-batch — the CPU is free for other work</li>
+      <li><strong>Better with fast GPUs:</strong> As GPU compute gets faster (H100, B200), data loading becomes the bottleneck sooner; NDP future-proofs the pipeline</li>
+      <li><strong>Dataset portability:</strong> .qubgpu files are self-contained binary — no tokenizer installation needed at training time</li>
+      <li><strong>Built-in data validation:</strong> CRC checksums catch corruption before it reaches the model</li>
+      <li><strong>Regularization for free:</strong> CRC-Drop provides dropout-like regularization without code changes</li>
+      <li><strong>Integration path:</strong> Drop-in replacement for PyTorch Dataset/DataLoader — no model changes needed</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Source Code & Links</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="window.open('https://github.com/qubitpage/qubgpu')">🐙 GitHub Repository</button>
+      <button class="btn btn-outline" onclick="window.open('/whitepaper.html')">📄 Full Whitepaper</button>
+      <button class="btn btn-outline" onclick="showPage('guide')">🗺️ Upload Guide</button>
+      <button class="btn btn-outline" onclick="showPage('benchmarks')">⚡ Live Benchmarks</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ UPLOAD GUIDE ═══════════ -->
+<div id="page-guide" class="page">
+  <h1>Upload & Training Guide</h1>
+  <p class="subtitle">Step-by-step: prepare data, upload, convert, train, and evaluate</p>
+
+  <div class="card" style="border-color:var(--green)">
+    <h3 style="color:var(--green)">Step 1: Prepare Your Data</h3>
+    <p>Your training data should be a <strong>JSONL file</strong> (JSON Lines) where each line is a JSON object with <code>instruction</code> and <code>output</code> fields:</p>
+    <pre style="background:var(--bg);padding:12px;border-radius:8px;font-size:0.82em;overflow-x:auto">
+// Each line is one training example:
+{"instruction": "Write a Python function to sort a list", "output": "def sort_list(lst):\n    return sorted(lst)"}
+{"instruction": "Create a Laravel migration for users table", "output": "Schema::create('users', function (Blueprint $table) {...})"}
+{"instruction": "Explain what a neural network is", "output": "A neural network is a computational model..."}</pre>
+    <p style="margin-top:8px"><strong>Accepted formats:</strong></p>
+    <table style="font-size:0.85em">
+      <tr><th>Format</th><th>Extension</th><th>Required Fields</th></tr>
+      <tr><td>JSON Lines</td><td>.jsonl</td><td><code>instruction</code>, <code>output</code></td></tr>
+      <tr><td>JSON Array</td><td>.json</td><td>Array of {instruction, output} objects</td></tr>
+      <tr><td>CSV</td><td>.csv</td><td>Columns: instruction, output</td></tr>
+      <tr><td>Plain Text</td><td>.txt</td><td>Raw text (auto-chunked into examples)</td></tr>
+    </table>
+    <p style="margin-top:12px"><strong>Data sources that work well:</strong></p>
+    <ul style="color:var(--muted);font-size:0.88em;line-height:2">
+      <li>Your own codebase (PHP, Python, JavaScript, etc.)</li>
+      <li>API documentation with examples</li>
+      <li>Q&A pairs from your domain</li>
+      <li>Framework-specific patterns (Laravel, Next.js, Medusa.js, etc.)</li>
+      <li>Use our <code>training/collect_real_data.py</code> to auto-extract from your workspace</li>
+    </ul>
+  </div>
+
+  <div class="card" style="border-color:var(--accent)">
+    <h3 style="color:var(--accent)">Step 2: Upload Your Dataset</h3>
+    <p>You have two options to upload:</p>
+    <h4>Option A: Web Upload (this platform)</h4>
+    <ol style="color:var(--muted);font-size:0.9em;line-height:2">
+      <li>Go to the <a href="#" onclick="showPage('datasets');return false">📁 Datasets page</a></li>
+      <li>Drag & drop your .jsonl file onto the upload zone, or click to browse</li>
+      <li>The file is uploaded to the GPU server and validated</li>
+      <li>You'll see it in the "Your Datasets" list with example count and size</li>
+    </ol>
+    <h4>Option B: Command Line</h4>
+    <pre style="background:var(--bg);padding:12px;border-radius:8px;font-size:0.82em">
+# Upload via API
+curl -X POST https://qubgpu.qubitpage.com/api/datasets/upload \
+  -F "file=@my_dataset.jsonl"
+
+# Or SCP directly to the server
+scp my_dataset.jsonl user@server:/opt/qubgpu/datasets/</pre>
+  </div>
+
+  <div class="card" style="border-color:var(--purple)">
+    <h3 style="color:var(--purple)">Step 3: Convert to .qubgpu Format</h3>
+    <p>Convert your JSONL to the NDP binary format. This pre-tokenizes all data once:</p>
+    <h4>Option A: Web UI</h4>
+    <ol style="color:var(--muted);font-size:0.9em;line-height:2">
+      <li>In the Datasets page, click the <strong>"Convert to .qubgpu"</strong> button next to your dataset</li>
+      <li>Choose the target tokenizer (default: Qwen2.5-Coder-1.5B)</li>
+      <li>Wait for conversion (typically &lt;1 second per 1000 examples)</li>
+      <li>The .qubgpu file appears alongside your JSONL</li>
+    </ol>
+    <h4>Option B: Command Line</h4>
+    <pre style="background:var(--bg);padding:12px;border-radius:8px;font-size:0.82em">
+python3 training/convert.py \
+  datasets/my_dataset.jsonl \
+  datasets/my_dataset.qubgpu \
+  --tokenizer Qwen/Qwen2.5-Coder-1.5B \
+  --max-tokens 256 \
+  --system-prompt "You are a helpful coding assistant"</pre>
+    <p style="margin-top:8px;font-size:0.85em;color:var(--muted)"><strong>What happens during conversion:</strong> Each instruction/output pair is tokenized using the model's chat template, packed as int32 binary tokens, grouped by training example, and written with CRC-16 checksums. Long examples are automatically fragmented into multiple packets.</p>
+  </div>
+
+  <div class="card" style="border-color:var(--orange)">
+    <h3 style="color:var(--orange)">Step 4: Train</h3>
+    <h4>Option A: Web UI</h4>
+    <ol style="color:var(--muted);font-size:0.9em;line-height:2">
+      <li>Go to the <a href="#" onclick="showPage('training');return false">🧠 Training page</a></li>
+      <li>Select your model (e.g., Qwen2.5-Coder-1.5B)</li>
+      <li>Select your .qubgpu dataset</li>
+      <li>Configure: epochs, learning rate, batch size, LoRA rank</li>
+      <li>Click <strong>"Start Training"</strong></li>
+      <li>Monitor the live loss chart and GPU utilization</li>
+    </ol>
+    <h4>Option B: A/B Benchmark (recommended first time)</h4>
+    <pre style="background:var(--bg);padding:12px;border-radius:8px;font-size:0.82em">
+# Run the full A/B benchmark (Traditional vs NDP):
+python3 training/real_ab_benchmark.py
+
+# This will:
+# 1. Convert your JSONL to .qubgpu
+# 2. Train with Traditional JSONL DataLoader
+# 3. Train with NDP Zero-Copy DataLoader
+# 4. Train with NDP + 5% CRC-Drop
+# 5. Evaluate all three on 6 coding tasks
+# 6. Save results to real_benchmark_results.json</pre>
+  </div>
+
+  <div class="card" style="border-color:var(--green)">
+    <h3 style="color:var(--green)">Step 5: Evaluate & Iterate</h3>
+    <p>After training, test your model on coding tasks:</p>
+    <ol style="color:var(--muted);font-size:0.9em;line-height:2">
+      <li>Go to the <a href="#" onclick="showPage('chat');return false">💬 Chat page</a></li>
+      <li>Load your fine-tuned model (with optional LoRA adapter)</li>
+      <li>Test with prompts from your domain</li>
+      <li>If quality isn't good enough: add more data, adjust hyperparameters, retrain</li>
+    </ol>
+    <pre style="background:var(--bg);padding:12px;border-radius:8px;font-size:0.82em">
+# View benchmark results:
+cat real_benchmark_results.json | python3 -m json.tool
+
+# The results include per-category quality scores,
+# data loading throughput, training speed, and loss curves.</pre>
+  </div>
+
+  <div class="card">
+    <h3>Auto-Collect Training Data From Your Codebase</h3>
+    <p>QubGPU includes a script that extracts real training examples from your workspace code:</p>
+    <pre style="background:var(--bg);padding:12px;border-radius:8px;font-size:0.82em">
+# Automatically extract functions/classes from your codebase:
+python3 training/collect_real_data.py
+
+# This scans for:
+#   - PHP functions with docblocks → instruction/output pairs
+#   - Python functions with docstrings → instruction/output pairs
+#   - Blade templates → template generation examples
+#   - Plus Medusa.js, Next.js, ROS2, CUDA patterns
+#
+# Output: /tmp/real_training_data/real_coding_dataset.jsonl</pre>
+    <p style="color:var(--muted);font-size:0.85em;margin-top:8px">In our tests, this extracted <strong>1,108 real examples</strong> from a production Laravel workspace — enough to fine-tune a 1.5B model with measurable quality improvement.</p>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+let trainingPoll = null;
+let lossData = [];
+
+// ── Navigation ──
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelector(`.nav-item[data-page="${name}"]`)?.classList.add('active');
+  if (name === 'datasets') loadDatasets();
+  if (name === 'training') { loadDatasetsForTraining(); pollTraining(); }
+  if (name === 'chat') checkModelStatus();
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'benchmarks') loadBenchmarkResults();
+  if (name === 'router') loadRouterStats();
+}
+
+function toast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function fmt(n) { return n >= 1000 ? (n/1000).toFixed(1)+'K' : n.toString(); }
+function fmtTime(s) { const m=Math.floor(s/60); return m > 0 ? `${m}m ${Math.floor(s%60)}s` : `${Math.floor(s)}s`; }
+
+// ── Dashboard ──
+async function loadDashboard() {
+  try {
+    const [gpu, ds, ts] = await Promise.all([
+      fetch(API+'/api/gpu').then(r=>r.json()),
+      fetch(API+'/api/datasets').then(r=>r.json()),
+      fetch(API+'/api/training/status').then(r=>r.json()),
+    ]);
+    document.getElementById('stat-gpu').textContent = gpu.name?.replace('NVIDIA GeForce ','') || '—';
+    document.getElementById('stat-vram').textContent = gpu.memory_total_gb ? gpu.memory_total_gb+'GB' : '—';
+    document.getElementById('stat-cuda').textContent = gpu.cuda_version || '—';
+    document.getElementById('stat-datasets').textContent = ds.datasets?.length || '0';
+    document.getElementById('stat-training').textContent = ts.status || 'idle';
+  } catch(e) { console.error(e); }
+}
+
+// ── Datasets ──
+async function loadDatasets() {
+  try {
+    const r = await fetch(API+'/api/datasets');
+    const d = await r.json();
+    const el = document.getElementById('datasets-list');
+    if (!d.datasets?.length) { el.innerHTML = '<p style="color:var(--muted)">No datasets yet. Upload a JSONL file above.</p>'; return; }
+    let html = '<table><thead><tr><th>Name</th><th>Format</th><th>Size</th><th>Entries</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+    for (const ds of d.datasets) {
+      const entries = ds.examples || ds.packets || '—';
+      const status = ds.format === 'qubgpu' ? '<span class="badge badge-green">Converted</span>' :
+                     ds.converted ? '<span class="badge badge-green">Has .qubgpu</span>' : '<span class="badge badge-orange">JSONL only</span>';
+      html += `<tr>
+        <td><strong>${ds.name}</strong></td>
+        <td><span class="badge badge-${ds.format==='qubgpu'?'purple':'blue'}">${ds.format}</span></td>
+        <td>${ds.size_mb} MB</td>
+        <td>${fmt(entries)}</td>
+        <td>${status}</td>
+        <td>
+          <button class="btn btn-sm btn-outline" onclick="previewDataset('${ds.id}')">👁 Preview</button>
+          ${ds.format==='jsonl' && !ds.converted ? `<button class="btn btn-sm btn-primary" onclick="convertDataset('${ds.id}')">⚡ Convert</button>` : ''}
+          <button class="btn btn-sm btn-danger" onclick="deleteDataset('${ds.id}')">🗑</button>
+        </td>
+      </tr>`;
+    }
+    html += '</tbody></table>';
+    el.innerHTML = html;
+  } catch(e) { console.error(e); }
+}
+
+async function uploadFile(file) {
+  if (!file) return;
+  toast('Uploading ' + file.name + '...');
+  const fd = new FormData();
+  fd.append('file', file);
+  try {
+    const r = await fetch(API+'/api/datasets/upload', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (d.success) { toast(`Uploaded: ${d.name} (${d.examples} examples)`); loadDatasets(); }
+    else toast('Upload failed: ' + JSON.stringify(d), 'error');
+  } catch(e) { toast('Upload error: ' + e.message, 'error'); }
+}
+
+async function convertDataset(id) {
+  toast('Converting ' + id + ' to .qubgpu...');
+  const fd = new FormData();
+  fd.append('tokenizer_name', 'Qwen/Qwen2.5-Coder-7B-Instruct');
+  fd.append('max_tokens', '256');
+  try {
+    const r = await fetch(API+'/api/datasets/'+id+'/convert', { method: 'POST', body: fd });
+    const d = await r.json();
+    toast(d.message || 'Conversion started');
+    // Poll for completion
+    const poll = setInterval(async () => {
+      const s = await fetch(API+'/api/training/status').then(r=>r.json());
+      if (s.status !== 'converting') { clearInterval(poll); loadDatasets(); toast('Conversion complete!'); }
+    }, 3000);
+  } catch(e) { toast('Convert error: ' + e.message, 'error'); }
+}
+
+async function previewDataset(id) {
+  try {
+    const r = await fetch(API+'/api/datasets/'+id+'/preview?limit=5');
+    const d = await r.json();
+    const modal = document.getElementById('preview-modal');
+    const content = document.getElementById('preview-content');
+    document.getElementById('preview-title').textContent = 'Preview: ' + id;
+    modal.classList.remove('hidden');
+
+    if (d.format === 'qubgpu') {
+      let html = '<div style="margin-bottom:10px"><span class="badge badge-purple">QubGPU Format</span> Packets: ' + (d.info?.packet_count||'?') + '</div>';
+      for (const p of d.packets) {
+        html += `<div class="packet-hex" style="margin-bottom:8px">
+          <span class="pf-src">${p.source}</span> → <span class="pf-dst">${p.destination}</span>
+          | <span class="pf-typ">${p.type}</span> | ${p.payload_size}B
+          ${p.token_count ? ` | ${p.token_count} tokens` : ''}
+          <br><small style="color:var(--muted)">${p.hex_dump}</small></div>`;
+      }
+      content.innerHTML = html;
+    } else {
+      let html = '';
+      for (const ex of d.examples) {
+        html += `<div class="card" style="margin-bottom:8px;padding:12px">
+          <div style="color:var(--accent);font-size:0.85em;margin-bottom:4px">Instruction:</div>
+          <div style="font-size:0.9em;margin-bottom:8px">${escHtml(ex.instruction?.substring(0,200)||'')}</div>
+          <div style="color:var(--green);font-size:0.85em;margin-bottom:4px">Output:</div>
+          <div style="font-size:0.9em">${escHtml(ex.output?.substring(0,200)||'')}</div>
+        </div>`;
+      }
+      content.innerHTML = html;
+    }
+  } catch(e) { toast('Preview error: ' + e.message, 'error'); }
+}
+
+async function deleteDataset(id) {
+  if (!confirm('Delete dataset ' + id + '?')) return;
+  try {
+    await fetch(API+'/api/datasets/'+id, { method: 'DELETE' });
+    toast('Deleted ' + id);
+    loadDatasets();
+  } catch(e) { toast('Delete error: ' + e.message, 'error'); }
+}
+
+function escHtml(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+// Drag & drop
+const uz = document.getElementById('upload-zone');
+uz.addEventListener('dragover', e => { e.preventDefault(); uz.classList.add('dragover'); });
+uz.addEventListener('dragleave', () => uz.classList.remove('dragover'));
+uz.addEventListener('drop', e => { e.preventDefault(); uz.classList.remove('dragover'); if(e.dataTransfer.files.length) uploadFile(e.dataTransfer.files[0]); });
+
+// ── Training ──
+async function loadDatasetsForTraining() {
+  try {
+    const r = await fetch(API+'/api/datasets');
+    const d = await r.json();
+    const sel = document.getElementById('train-dataset');
+    sel.innerHTML = '<option value="">Select dataset...</option>';
+    for (const ds of d.datasets) {
+      if (ds.format === 'jsonl' || ds.format === 'qubgpu') {
+        const converted = ds.converted || ds.format === 'qubgpu' ? ' ✓' : '';
+        sel.innerHTML += `<option value="${ds.id}">${ds.name} (${fmt(ds.examples||ds.packets||0)} entries)${converted}</option>`;
+      }
+    }
+  } catch(e) {}
+}
+
+async function startTraining() {
+  const datasetId = document.getElementById('train-dataset').value;
+  if (!datasetId) { toast('Select a dataset first', 'error'); return; }
+
+  const fd = new FormData();
+  fd.append('dataset_id', datasetId);
+  fd.append('model_name', document.getElementById('train-model').value);
+  fd.append('epochs', document.getElementById('train-epochs').value);
+  fd.append('batch_size', document.getElementById('train-batch').value);
+  fd.append('learning_rate', document.getElementById('train-lr').value);
+  fd.append('max_seq_length', document.getElementById('train-maxlen').value);
+  fd.append('lora_rank', document.getElementById('train-lora-r').value);
+  fd.append('lora_alpha', document.getElementById('train-lora-a').value);
+  fd.append('crc_drop_rate', document.getElementById('train-crc-drop').value);
+  fd.append('use_qubgpu', document.getElementById('train-format').value === 'qubgpu' ? 'true' : 'false');
+
+  try {
+    const r = await fetch(API+'/api/training/start', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (d.success) { toast('Training started!'); lossData = []; pollTraining(); }
+    else toast(d.detail || 'Failed to start', 'error');
+  } catch(e) { toast('Error: ' + e.message, 'error'); }
+}
+
+async function stopTraining() {
+  try { await fetch(API+'/api/training/stop', { method: 'POST' }); toast('Training stopped'); } catch(e) {}
+}
+
+function pollTraining() {
+  if (trainingPoll) clearInterval(trainingPoll);
+  const monitor = document.getElementById('training-monitor');
+
+  async function update() {
+    try {
+      const r = await fetch(API+'/api/training/status');
+      const s = await r.json();
+
+      if (s.status === 'training' || s.status === 'converting' || s.status === 'completed' || s.status === 'error') {
+        monitor.classList.remove('hidden');
+      }
+
+      const badge = document.getElementById('training-status-badge');
+      badge.textContent = s.status;
+      badge.className = 'badge badge-' + ({idle:'blue',training:'orange',converting:'purple',completed:'green',error:'red'}[s.status]||'blue');
+
+      document.getElementById('training-progress').style.width = s.progress + '%';
+      document.getElementById('t-epoch').textContent = s.epoch + '/' + s.total_epochs;
+      document.getElementById('t-loss').textContent = s.loss || '—';
+      document.getElementById('t-speed').textContent = s.packets_per_sec ? s.packets_per_sec.toFixed(1) : '—';
+      document.getElementById('t-elapsed').textContent = s.elapsed ? fmtTime(s.elapsed) : '—';
+      document.getElementById('t-gpu-util').textContent = s.gpu_util ? s.gpu_util + '%' : '—';
+      document.getElementById('t-gpu-mem').textContent = s.gpu_mem_used ? Math.round(s.gpu_mem_used/1024)+'GB' : '—';
+
+      if (s.loss_history?.length > lossData.length) {
+        lossData = s.loss_history;
+        drawLossChart();
+      }
+
+      if (s.status === 'completed' || s.status === 'error' || s.status === 'idle') {
+        if (s.status === 'completed') toast('Training complete! Model saved.');
+        if (s.status === 'error') toast('Training error: ' + (s.error||''), 'error');
+      }
+    } catch(e) {}
+  }
+
+  update();
+  trainingPoll = setInterval(update, 2000);
+}
+
+function drawLossChart() {
+  const canvas = document.getElementById('loss-chart');
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = rect.height;
+
+  if (!lossData.length) return;
+
+  const w = canvas.width, h = canvas.height;
+  const pad = { t:20, r:20, b:30, l:50 };
+
+  ctx.clearRect(0, 0, w, h);
+
+  const losses = lossData.map(d => d.loss);
+  const minL = Math.min(...losses) * 0.95;
+  const maxL = Math.max(...losses) * 1.05;
+
+  // Grid
+  ctx.strokeStyle = '#30363d';
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + (h - pad.t - pad.b) * i / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#8b949e';
+    ctx.font = '10px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText((maxL - (maxL-minL)*i/4).toFixed(3), pad.l-5, y+4);
+  }
+
+  // Line
+  ctx.beginPath();
+  ctx.strokeStyle = '#58a6ff';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < lossData.length; i++) {
+    const x = pad.l + (w - pad.l - pad.r) * i / (lossData.length - 1 || 1);
+    const y = pad.t + (h - pad.t - pad.b) * (1 - (lossData[i].loss - minL) / (maxL - minL || 1));
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Labels
+  ctx.fillStyle = '#8b949e';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Step', w/2, h-5);
+  ctx.textAlign = 'left';
+  ctx.fillText('1', pad.l, h-10);
+  ctx.textAlign = 'right';
+  ctx.fillText(lossData.length.toString(), w-pad.r, h-10);
+}
+
+// ── Chat ──
+async function checkModelStatus() {
+  try {
+    const r = await fetch(API+'/api/model/status');
+    const d = await r.json();
+    const dot = document.getElementById('model-dot');
+    const text = document.getElementById('model-status-text');
+
+    if (d.loading) { dot.className = 'status-dot loading'; text.textContent = 'Loading model...'; }
+    else if (d.loaded) { dot.className = 'status-dot online'; text.textContent = d.model_name || 'Model loaded'; }
+    else { dot.className = 'status-dot offline'; text.textContent = 'No model loaded'; }
+
+    // Populate adapter select
+    const adapterSel = document.getElementById('chat-adapter-select');
+    adapterSel.innerHTML = '<option value="">No adapter (base only)</option>';
+    for (const a of (d.adapters||[])) {
+      adapterSel.innerHTML += `<option value="${a.path}">${a.name}</option>`;
+    }
+  } catch(e) {}
+}
+
+async function loadModel() {
+  const base = document.getElementById('chat-model-select').value;
+  const adapter = document.getElementById('chat-adapter-select').value;
+  const fd = new FormData();
+  fd.append('base_model', base);
+  fd.append('model_path', adapter);
+  try {
+    toast('Loading model...');
+    document.getElementById('btn-load-model').disabled = true;
+    const r = await fetch(API+'/api/model/load', { method: 'POST', body: fd });
+    const d = await r.json();
+    // Poll until loaded
+    const poll = setInterval(async () => {
+      const s = await fetch(API+'/api/model/status').then(r=>r.json());
+      checkModelStatus();
+      if (!s.loading) {
+        clearInterval(poll);
+        document.getElementById('btn-load-model').disabled = false;
+        if (s.loaded) toast('Model loaded!');
+      }
+    }, 2000);
+  } catch(e) { toast('Load error: ' + e.message, 'error'); document.getElementById('btn-load-model').disabled = false; }
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML += `<div class="msg user"><div class="avatar">U</div><div class="content">${escHtml(text)}</div></div>`;
+  msgs.innerHTML += `<div class="msg assistant" id="current-reply"><div class="avatar">Q</div><div class="content" id="reply-content">...</div></div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+
+  try {
+    const r = await fetch(API+'/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [{ role: 'user', content: text }],
+        temperature: 0.7,
+        max_tokens: 1024,
+        stream: true,
+      }),
+    });
+
+    const reader = r.body.getReader();
+    const decoder = new TextDecoder();
+    let fullResponse = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value);
+      const lines = chunk.split('\n');
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          try {
+            const data = JSON.parse(line.slice(6));
+            if (data.content) {
+              fullResponse += data.content;
+              document.getElementById('reply-content').innerHTML = formatResponse(fullResponse);
+              msgs.scrollTop = msgs.scrollHeight;
+            }
+          } catch(e) {}
+        }
+      }
+    }
+    if (!fullResponse) document.getElementById('reply-content').innerHTML = '<em style="color:var(--muted)">No response</em>';
+  } catch(e) {
+    document.getElementById('reply-content').innerHTML = `<span style="color:var(--red)">Error: ${e.message}</span>`;
+  }
+}
+
+function formatResponse(text) {
+  // Simple code block formatting
+  text = escHtml(text);
+  text = text.replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+  text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+  text = text.replace(/\n/g, '<br>');
+  return text;
+}
+
+// ── Protocol Lab ──
+async function encodePacket() {
+  const text = document.getElementById('proto-input').value;
+  const src = document.getElementById('proto-src').value;
+  const dst = document.getElementById('proto-dst').value;
+  try {
+    const r = await fetch(API+'/api/protocol/encode', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, source: src, destination: dst }),
+    });
+    const d = await r.json();
+    document.getElementById('proto-result').classList.remove('hidden');
+
+    // Color-coded hex dump
+    const hex = d.packet.hex;
+    const headerHex = hex.substring(0, 12); // 6 bytes = 12 hex chars
+    const payloadHex = hex.substring(12, hex.length - 4);
+    const crcHex = hex.substring(hex.length - 4);
+
+    let hexHtml = `<span class="pf-pre">${headerHex.substring(0,2)}</span> `;
+    hexHtml += `<span class="pf-src">${headerHex.substring(2,4)}</span> `;
+    hexHtml += `<span class="pf-dst">${headerHex.substring(4,6)}</span> `;
+    hexHtml += `<span class="pf-typ">${headerHex.substring(6,8)}</span> `;
+    hexHtml += `<span class="pf-len">${headerHex.substring(8,12)}</span> `;
+    // Split payload into byte pairs
+    for (let i = 0; i < payloadHex.length; i += 2) {
+      hexHtml += `<span class="pf-payload">${payloadHex.substring(i,i+2)}</span>`;
+    }
+    hexHtml += ` <span class="pf-crc">${crcHex}</span>`;
+    document.getElementById('proto-hex').innerHTML = hexHtml;
+
+    document.getElementById('proto-total').textContent = d.packet.total_bytes;
+    document.getElementById('proto-payload').textContent = d.packet.payload_bytes;
+    document.getElementById('proto-efficiency').textContent = d.packet.efficiency + '%';
+
+    let fieldsHtml = '';
+    for (const [k,v] of Object.entries(d.fields)) {
+      fieldsHtml += `<div style="margin:3px 0"><span style="color:var(--muted);min-width:120px;display:inline-block">${k}:</span> <span style="color:var(--text)">${v}</span></div>`;
+    }
+    document.getElementById('proto-fields').innerHTML = fieldsHtml;
+  } catch(e) { toast('Encode error: ' + e.message, 'error'); }
+}
+
+async function runBenchmark() {
+  document.getElementById('btn-bench').disabled = true;
+  document.getElementById('btn-bench').textContent = '⏳ Running...';
+  try {
+    const r = await fetch(API+'/api/protocol/benchmark');
+    const d = await r.json();
+    document.getElementById('bench-result').classList.remove('hidden');
+    document.getElementById('bench-ser').textContent = fmt(d.serialize_rate);
+    document.getElementById('bench-deser').textContent = fmt(d.deserialize_rate);
+  } catch(e) { toast('Benchmark error: ' + e.message, 'error'); }
+  document.getElementById('btn-bench').disabled = false;
+  document.getElementById('btn-bench').textContent = '⚡ Run Benchmark';
+}
+
+// ── Benchmarks ──
+async function loadBenchmarkResults() {
+  try {
+    const [br, pr] = await Promise.all([
+      fetch(API+'/api/protocol/benchmark-results').then(r=>r.json()),
+      fetch(API+'/api/protocol/benchmark').then(r=>r.json()),
+    ]);
+    if (br.error) {
+      document.getElementById('bench-loading').innerHTML = '<p style="color:var(--orange)">No benchmark results yet. Run the benchmark on the server first.</p>';
+      return;
+    }
+    document.getElementById('bench-loading').classList.add('hidden');
+    document.getElementById('bench-content').classList.remove('hidden');
+
+    document.getElementById('b-ser-speed').textContent = br.throughput.avg_ser_speedup.toFixed(1) + 'x';
+    document.getElementById('b-size-ratio').textContent = br.throughput.avg_size_ratio.toFixed(1) + 'x';
+    document.getElementById('b-combined').textContent = br.combined_gain.toFixed(1) + 'x';
+    document.getElementById('b-crc').textContent = br.crc_detection_pct.toFixed(0) + '%';
+
+    // Table
+    const types = [{k:'text',l:'Text'},{k:'image',l:'Image'},{k:'audio',l:'Audio'}];
+    let tableHtml = '';
+    for (const {k,l} of types) {
+      const d = br[k];
+      const ws = d.write_speedup >= 1 ? `<span style="color:var(--green)">${d.write_speedup.toFixed(1)}x</span>` : `<span style="color:var(--orange)">${d.write_speedup.toFixed(1)}x</span>`;
+      const rs = d.read_speedup >= 1 ? `<span style="color:var(--green)">${d.read_speedup.toFixed(1)}x</span>` : `<span style="color:var(--orange)">${d.read_speedup.toFixed(1)}x</span>`;
+      tableHtml += `<tr><td><strong>${l}</strong></td><td>${d.jsonl_mb.toFixed(1)} MB</td><td>${d.ndp_mb.toFixed(1)} MB</td><td><span style="color:var(--green)">${d.size_savings_pct.toFixed(1)}%</span></td><td>${rs}</td><td>${ws}</td></tr>`;
+    }
+    document.getElementById('b-table').innerHTML = tableHtml;
+
+    // Storage bars
+    let barsHtml = '';
+    for (const {k,l} of types) {
+      const d = br[k];
+      const maxMb = d.jsonl_mb;
+      const jPct = 100;
+      const nPct = (d.ndp_mb / maxMb * 100);
+      barsHtml += `<div style="margin-bottom:15px">
+        <div style="color:var(--muted);font-size:0.85em;margin-bottom:5px">${l}</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+          <span style="width:50px;font-size:0.8em;color:var(--red)">JSONL</span>
+          <div style="flex:1;height:20px;background:var(--surface2);border-radius:4px;overflow:hidden">
+            <div style="width:${jPct}%;height:100%;background:var(--red);opacity:0.6;border-radius:4px"></div>
+          </div>
+          <span style="font-size:0.8em;min-width:55px">${d.jsonl_mb.toFixed(1)} MB</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="width:50px;font-size:0.8em;color:var(--green)">NDP</span>
+          <div style="flex:1;height:20px;background:var(--surface2);border-radius:4px;overflow:hidden">
+            <div style="width:${nPct}%;height:100%;background:var(--green);opacity:0.6;border-radius:4px"></div>
+          </div>
+          <span style="font-size:0.8em;min-width:55px">${d.ndp_mb.toFixed(1)} MB</span>
+        </div>
+      </div>`;
+    }
+    document.getElementById('b-bars').innerHTML = barsHtml;
+
+    // Per-packet throughput
+    document.getElementById('b-pkt-ser').textContent = fmt(pr.serialize_rate);
+    document.getElementById('b-pkt-deser').textContent = fmt(pr.deserialize_rate);
+
+  } catch(e) { console.error(e); }
+}
+
+// ── Neural Router Functions ──
+async function loadRouterStats() {
+  try {
+    const r = await fetch(API + '/api/router/stats');
+    const d = await r.json();
+    document.getElementById('rs-packets').textContent = d.packets_injected || 0;
+    document.getElementById('rs-entries').textContent = d.knowledge_entries || d.memory_bank?.entries || 0;
+    document.getElementById('rs-time').textContent = (d.inject_time_ms || 0).toFixed(1) + 'ms';
+    document.getElementById('rs-memory').textContent = (d.memory_bank?.memory_mb || 0).toFixed(2) + 'MB';
+  } catch(e) { console.error(e); }
+}
+
+async function injectText() {
+  const text = document.getElementById('inject-text').value.trim();
+  if (!text) return toast('Enter text to inject', 'error');
+  const el = document.getElementById('inject-text-result');
+  el.innerHTML = '<span class="badge badge-orange">Injecting...</span>';
+  try {
+    const r = await fetch(API + '/api/router/inject-text', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({text})
+    });
+    const d = await r.json();
+    el.innerHTML = `<span class="badge badge-green">✓ Injected</span> `
+      + `${d.total_packets} packets in ${d.total_time_ms?.toFixed(1)}ms — `
+      + `${d.injected} entries stored`;
+    loadRouterStats();
+    toast('Knowledge injected successfully!');
+  } catch(e) { el.innerHTML = '<span class="badge badge-red">Error</span>'; toast(e.message, 'error'); }
+}
+
+async function injectFact() {
+  const subject = document.getElementById('fact-subject').value.trim();
+  const relation = document.getElementById('fact-relation').value.trim();
+  const obj = document.getElementById('fact-object').value.trim();
+  if (!subject || !relation || !obj) return toast('Fill all fact fields', 'error');
+  const el = document.getElementById('inject-fact-result');
+  el.innerHTML = '<span class="badge badge-orange">Injecting...</span>';
+  try {
+    const r = await fetch(API + '/api/router/inject-fact', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({subject, relation, object: obj})
+    });
+    const d = await r.json();
+    const info = d.results?.[0] || {};
+    el.innerHTML = `<span class="badge badge-green">✓ Fact Injected</span> `
+      + `Layer ${info.target_layer || '?'}.${info.target_module || '?'} via ${info.method || '?'} in ${info.time_ms || 0}ms`;
+    loadRouterStats();
+    toast('Fact injected via ROME-style update!');
+  } catch(e) { el.innerHTML = '<span class="badge badge-red">Error</span>'; toast(e.message, 'error'); }
+}
+
+async function queryMemory() {
+  const query = document.getElementById('query-text').value.trim();
+  if (!query) return toast('Enter a query', 'error');
+  const el = document.getElementById('query-result');
+  el.innerHTML = '<span class="badge badge-orange">Querying...</span>';
+  try {
+    const r = await fetch(API + '/api/router/query', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({query, top_k: 5})
+    });
+    const d = await r.json();
+    let html = `<div style="font-size:0.85em;color:var(--muted)">Found ${d.top_k} results from ${d.memory_stats?.entries || 0} entries:</div>`;
+    if (d.indices && d.indices.length) {
+      html += '<div style="margin-top:8px">';
+      d.indices.forEach((idx, i) => {
+        const score = d.scores?.[i] || 0;
+        const pct = (score * 100).toFixed(1);
+        html += `<div style="display:flex;align-items:center;gap:8px;margin:4px 0">`
+          + `<span class="badge badge-blue">Entry #${idx}</span>`
+          + `<div style="flex:1;height:8px;background:var(--surface2);border-radius:4px">`
+          + `<div style="width:${pct}%;height:100%;background:var(--accent);border-radius:4px"></div></div>`
+          + `<span style="font-size:0.8em;color:var(--green)">${pct}%</span></div>`;
+      });
+      html += '</div>';
+    }
+    el.innerHTML = html;
+  } catch(e) { el.innerHTML = '<span class="badge badge-red">Error</span>'; toast(e.message, 'error'); }
+}
+
+async function runRouterBenchmark() {
+  const el = document.getElementById('router-benchmark');
+  el.innerHTML = '<span class="badge badge-orange">Running benchmark (50 samples)...</span>';
+  try {
+    const r = await fetch(API + '/api/router/benchmark');
+    const d = await r.json();
+    const nr = d.neural_router || {};
+    const tt = d.traditional_training || {};
+    const cmp = d.comparison || {};
+    el.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px">
+        <div class="card" style="border-color:var(--green)">
+          <h3 style="color:var(--green)">⚡ Neural Router</h3>
+          <div style="font-size:2em;font-weight:700;color:var(--green)">${nr.total_time_ms?.toFixed(1)}ms</div>
+          <div style="color:var(--muted);font-size:0.85em">${nr.samples_processed} samples, ${nr.packets_created} packets</div>
+          <div style="color:var(--muted);font-size:0.85em">${nr.throughput_samples_per_sec?.toFixed(0)} samples/sec</div>
+        </div>
+        <div class="card" style="border-color:var(--red)">
+          <h3 style="color:var(--red)">🐌 Traditional Training</h3>
+          <div style="font-size:2em;font-weight:700;color:var(--red)">${(tt.estimated_time_ms/1000)?.toFixed(1)}s</div>
+          <div style="color:var(--muted);font-size:0.85em">${tt.epochs} epochs × ${tt.steps_per_epoch} steps</div>
+          <div style="color:var(--muted);font-size:0.85em">${tt.ms_per_step}ms per step</div>
+        </div>
+      </div>
+      <div class="card" style="text-align:center;margin-top:12px;border-color:var(--accent)">
+        <div style="font-size:2.5em;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent">
+          ${cmp.speedup_factor?.toLocaleString()}x FASTER
+        </div>
+        <div style="color:var(--muted)">${cmp.flop_reduction?.toLocaleString()}x fewer FLOPs · ${cmp.time_saved_human} saved</div>
+      </div>`;
+    loadRouterStats();
+  } catch(e) { el.innerHTML = '<span class="badge badge-red">Error: ' + e.message + '</span>'; }
+}
+
+async function loadNDPv2Results() {
+  const el = document.getElementById('router-benchmark');
+  try {
+    const r = await fetch(API + '/api/router/ndpv2-results');
+    const d = await r.json();
+    if (d.error) { el.innerHTML = '<span class="badge badge-orange">' + d.error + '</span>'; return; }
+    const b = d.benchmark || {};
+    const cmp = b.comparison || {};
+    const nr = b.neural_router || {};
+    el.innerHTML = `
+      <div class="card" style="border-color:var(--purple)">
+        <h3 style="color:var(--purple)">📊 NDP v2 PoC Results (${d.tests_passed}/${d.tests_passed + d.tests_failed} tests passed)</h3>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px">
+          <div class="stat-card"><div class="value" style="font-size:1.4em">${cmp.speedup_factor?.toLocaleString()}x</div><div class="label">Speedup</div></div>
+          <div class="stat-card"><div class="value" style="font-size:1.4em">${cmp.flop_reduction?.toLocaleString()}x</div><div class="label">FLOP Reduction</div></div>
+          <div class="stat-card"><div class="value" style="font-size:1.4em">${nr.total_time_ms?.toFixed(1)}ms</div><div class="label">Injection Time</div></div>
+          <div class="stat-card"><div class="value" style="font-size:1.4em">${nr.packets_created}</div><div class="label">Packets</div></div>
+        </div>
+      </div>`;
+  } catch(e) { el.innerHTML = '<span class="badge badge-red">Error loading results</span>'; }
+}
+
+// ── Init ──
+loadDashboard();
+setInterval(() => { if(document.querySelector('#page-chat.active')) checkModelStatus(); }, 5000);
+</script>
+</body>
+</html>

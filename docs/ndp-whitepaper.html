@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Datagram Protocol (NDP) — Whitepaper v1.0</title>
+    <style>
+:root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #7ee787;
+    --accent3: #d2a8ff;
+    --code-bg: #0d1117;
+    --table-alt: #1c2129;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+@page {
+    size: A4;
+    margin: 2cm;
+    @bottom-center {
+        content: "Neural Datagram Protocol — Page " counter(page);
+        font-size: 9px;
+        color: #8b949e;
+    }
+}
+
+body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 30px;
+    font-size: 15px;
+}
+
+/* Cover */
+.cover {
+    text-align: center;
+    padding: 60px 0 40px;
+    border-bottom: 2px solid var(--accent);
+    margin-bottom: 40px;
+}
+.cover h1 {
+    font-size: 2.8em;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 15px;
+    letter-spacing: -0.5px;
+}
+.cover .subtitle {
+    font-size: 1.3em;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+}
+.cover .meta {
+    font-size: 0.9em;
+    color: var(--text-muted);
+}
+.cover .badge {
+    display: inline-block;
+    background: rgba(88, 166, 255, 0.15);
+    color: var(--accent);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    border: 1px solid rgba(88, 166, 255, 0.3);
+    margin-top: 15px;
+}
+
+h1 {
+    font-size: 2em;
+    color: var(--accent);
+    margin: 50px 0 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+h2 {
+    font-size: 1.5em;
+    color: var(--accent2);
+    margin: 35px 0 15px;
+}
+h3 {
+    font-size: 1.2em;
+    color: var(--accent3);
+    margin: 25px 0 10px;
+}
+
+p { margin: 12px 0; }
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+a:hover { text-decoration: underline; }
+
+code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 0.9em;
+    color: var(--accent3);
+}
+
+pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 15px 0;
+    line-height: 1.5;
+}
+pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text);
+    font-size: 0.85em;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 0.92em;
+}
+th {
+    background: var(--surface);
+    color: var(--accent);
+    padding: 10px 14px;
+    text-align: left;
+    border: 1px solid var(--border);
+    font-weight: 600;
+}
+td {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+}
+tr:nth-child(even) { background: var(--table-alt); }
+tr:hover { background: rgba(88, 166, 255, 0.05); }
+
+blockquote {
+    border-left: 3px solid var(--accent);
+    padding: 10px 20px;
+    margin: 15px 0;
+    background: var(--surface);
+    border-radius: 0 8px 8px 0;
+    color: var(--text-muted);
+}
+
+hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 30px 0;
+}
+
+strong { color: var(--accent2); }
+em { color: var(--text-muted); font-style: italic; }
+
+ul, ol {
+    margin: 10px 0;
+    padding-left: 25px;
+}
+li { margin: 5px 0; }
+
+/* Protocol packet diagram highlight */
+.packet-field {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.85em;
+    font-weight: bold;
+}
+
+/* TOC */
+.toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 30px;
+    margin: 20px 0 40px;
+}
+.toc h2 {
+    margin-top: 0;
+    color: var(--accent);
+    font-size: 1.2em;
+}
+.toc ul { list-style: none; padding-left: 0; }
+.toc li { margin: 6px 0; }
+.toc a { color: var(--text); }
+.toc a:hover { color: var(--accent); }
+.toc .section-num { color: var(--accent); margin-right: 8px; }
+
+/* Footer */
+.doc-footer {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85em;
+}
+
+/* Print tweaks */
+@media print {
+    body { background: white; color: #1a1a1a; max-width: 100%; }
+    code { background: #f4f4f4; color: #333; border-color: #ddd; }
+    pre { background: #f8f8f8; border-color: #ddd; }
+    pre code { color: #333; }
+    th { background: #f0f0f0; color: #333; }
+    tr:nth-child(even) { background: #f8f8f8; }
+    h1 { color: #0366d6; }
+    h2 { color: #22863a; }
+    h3 { color: #6f42c1; }
+    strong { color: #22863a; }
+}
+</style>
+</head>
+<body>
+    
+    <div class="cover">
+        <h1>Neural Datagram Protocol</h1>
+        <div class="subtitle">A Binary Packet Format for GPU-Accelerated Neural Network Training</div>
+        <div class="meta">
+            <strong>Version 1.0</strong> — March 2026<br>
+            QubitPage Research Division
+        </div>
+        <div class="badge">CONFIDENTIAL — Pre-Publication Draft</div>
+    </div>
+    
+    <div class="content">
+        <h1 id="neural-datagram-protocol-ndp">Neural Datagram Protocol (NDP)<a class="headerlink" href="#neural-datagram-protocol-ndp" title="Permanent link">&para;</a></h1>
+<h3 id="a-binary-packet-format-for-gpu-accelerated-neural-network-training">A Binary Packet Format for GPU-Accelerated Neural Network Training<a class="headerlink" href="#a-binary-packet-format-for-gpu-accelerated-neural-network-training" title="Permanent link">&para;</a></h3>
+<p><strong>Version 1.0 — March 2026</strong>
+<strong>Authors</strong>: QubitPage Research Division
+<strong>Status</strong>: Confidential Draft — Pre-Publication</p>
+<hr />
+<h2 id="abstract">Abstract<a class="headerlink" href="#abstract" title="Permanent link">&para;</a></h2>
+<p>We introduce the <strong>Neural Datagram Protocol (NDP)</strong>, a binary encapsulation format that treats GPU-accelerated neural network training as a packet-switching problem. Training data is fragmented into fixed-structure <em>Knowledge Packets</em> — small datagrams with Ethernet-inspired headers containing source, destination, type, and integrity fields. The GPU processes these packets like a network ASIC: CUDA threads decode headers at fixed byte offsets in parallel, validate integrity via CRC-16, and route payloads directly to target neural network layers based on a destination field — all without CPU involvement in parsing or tokenization.</p>
+<p>NDP eliminates the traditional training data pipeline bottleneck (JSON/text parsing → CPU tokenization → GPU transfer) by pre-tokenizing data at conversion time and storing it in a binary container format (<code>.qubgpu</code>) that can be DMA'd directly into GPU VRAM. Corrupted packets are dropped without retransmission (UDP semantics), introducing a novel form of data-level noise injection analogous to dropout but operating on the input data stream.</p>
+<p>We describe the protocol specification, packet format, container file format, GPU kernel architecture, and the theoretical framework mapping the OSI network model onto neural network architectures. We propose that this approach enables: (1) measurably faster data loading throughput, (2) improved model robustness through controlled packet loss, and (3) a natural pathway to distributed training over standard network infrastructure.</p>
+<hr />
+<h2 id="1-introduction">1. Introduction<a class="headerlink" href="#1-introduction" title="Permanent link">&para;</a></h2>
+<h3 id="11-the-data-pipeline-bottleneck">1.1 The Data Pipeline Bottleneck<a class="headerlink" href="#11-the-data-pipeline-bottleneck" title="Permanent link">&para;</a></h3>
+<p>Modern large language model (LLM) training is fundamentally GPU-bound, yet a significant fraction of wall-clock time is consumed by data preparation — not by matrix multiplication. The standard training pipeline follows this path:</p>
+<div class="highlight"><pre><span></span><code>Raw Data (JSON/CSV/Text)
+    → String Parsing (CPU)           ← UTF-8 decode, JSON parse, escape handling
+        → Tokenization (CPU)         ← BPE/WordPiece, vocabulary lookup
+            → Tensor Construction    ← Dynamic allocation, padding
+                → Host→Device Copy   ← PCIe DMA transfer
+                    → GPU Compute    ← The actual training step
+</code></pre></div>
+
+<p>Steps 1-3 are CPU-bound, sequential, and involve dynamic memory allocation. For a 50,000-sample dataset of code instruction pairs, the JSON parsing and tokenization alone can account for 15-30% of total training time on consumer GPUs (RTX 3090, RTX 4090) where the CPU-GPU balance is less favorable than in data center configurations.</p>
+<h3 id="12-the-network-router-analogy">1.2 The Network Router Analogy<a class="headerlink" href="#12-the-network-router-analogy" title="Permanent link">&para;</a></h3>
+<p>Modern network routers process billions of packets per second using Application-Specific Integrated Circuits (ASICs). These ASICs achieve their speed through a simple principle: <strong>fixed-structure headers at known byte offsets</strong>. A router does not "parse" an Ethernet frame — it reads bytes 0-5 for the destination MAC, bytes 6-11 for the source MAC, and bytes 12-13 for the EtherType. No string operations. No dynamic allocation. No branching logic.</p>
+<p>A GPU is, in essence, a massively parallel ASIC. An NVIDIA RTX 3090 contains 10,496 CUDA cores, each capable of executing identical instructions on different data (SIMD). If we structure training data as fixed-header binary packets, each CUDA core can decode one packet simultaneously — achieving the same parallel packet processing that network ASICs perform.</p>
+<h3 id="13-contributions">1.3 Contributions<a class="headerlink" href="#13-contributions" title="Permanent link">&para;</a></h3>
+<p>This paper introduces:</p>
+<ol>
+<li>
+<p><strong>The Neural Datagram Protocol (NDP)</strong> — a binary packet format with a 6-byte fixed header optimized for GPU parallel decode, achieving 94-99.6% payload efficiency.</p>
+</li>
+<li>
+<p><strong>Knowledge Packets</strong> — the fundamental unit of training data in NDP, containing pre-tokenized payloads with source, destination, type, and integrity metadata.</p>
+</li>
+<li>
+<p><strong>The <code>.qubgpu</code> container format</strong> — a binary file format for storing streams of Knowledge Packets with file-level metadata and integrity verification.</p>
+</li>
+<li>
+<p><strong>CRC-Drop as Data-Level Noise Injection</strong> — a novel regularization technique where packets failing integrity checks are dropped (UDP semantics), creating controlled data loss that improves model robustness.</p>
+</li>
+<li>
+<p><strong>OSI-to-Neural Layer Mapping</strong> — a theoretical framework that maps network protocol layers to neural network architecture components, enabling destination-based routing of training data to specific network layers.</p>
+</li>
+<li>
+<p><strong>Distributed Training over Standard Networks</strong> — a pathway to federated/distributed training where GPUs exchange Knowledge Packets and Gradient Packets over standard UDP/QUIC transport.</p>
+</li>
+</ol>
+<hr />
+<h2 id="2-protocol-specification">2. Protocol Specification<a class="headerlink" href="#2-protocol-specification" title="Permanent link">&para;</a></h2>
+<h3 id="21-design-principles">2.1 Design Principles<a class="headerlink" href="#21-design-principles" title="Permanent link">&para;</a></h3>
+<p>NDP is designed around five principles derived from network engineering:</p>
+<table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Network Origin</th>
+<th>NDP Application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fixed-offset headers</strong></td>
+<td>Ethernet frame structure</td>
+<td>6-byte header at known positions — zero-parse decode</td>
+</tr>
+<tr>
+<td><strong>Fire-and-forget delivery</strong></td>
+<td>UDP (RFC 768)</td>
+<td>No retransmission on CRC failure — dropped packets are acceptable</td>
+</tr>
+<tr>
+<td><strong>Source/destination addressing</strong></td>
+<td>IP routing</td>
+<td>Packets carry origin (data type) and target (neural layer) addresses</td>
+</tr>
+<tr>
+<td><strong>Type multiplexing</strong></td>
+<td>EtherType field</td>
+<td>Payload encoding specified in header — mixed data types in same stream</td>
+</tr>
+<tr>
+<td><strong>Integrity without reliability</strong></td>
+<td>UDP checksum</td>
+<td>CRC-16 detects corruption but doesn't guarantee delivery</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-knowledge-packet-format">2.2 Knowledge Packet Format<a class="headerlink" href="#22-knowledge-packet-format" title="Permanent link">&para;</a></h3>
+<p>A Knowledge Packet is the atomic unit of data in NDP. It consists of a 6-byte header, a variable-length payload, and a 2-byte CRC trailer.</p>
+<div class="highlight"><pre><span></span><code> Offset   0       1       2       3       4       5       6 ...      N   N+1
+        +-------+-------+-------+-------+-------+-------+--- ... --+-------+
+        |  PRE  |  SRC  |  DST  |  TYP  | LEN_H | LEN_L | PAYLOAD |  CRC  |
+        | 8 bit | 8 bit | 8 bit | 8 bit | 8 bit | 8 bit | var len | 16bit |
+        +-------+-------+-------+-------+-------+-------+--- ... --+-------+
+        |←────────── Header (6 bytes) ──────────→|       |←2 bytes→|
+
+Total packet size = 6 + Payload Length + 2 = 8 + Payload Length bytes
+</code></pre></div>
+
+<h4 id="221-field-definitions">2.2.1 Field Definitions<a class="headerlink" href="#221-field-definitions" title="Permanent link">&para;</a></h4>
+<p><strong>Preamble (PRE) — 1 byte, offset 0</strong></p>
+<p>Fixed value <code>0xAA</code> (binary <code>10101010</code>). Serves two purposes: (1) byte-level synchronization — the alternating bit pattern creates a detectable clock edge for alignment in streaming scenarios; (2) packet boundary detection — scanning for <code>0xAA</code> in a byte stream identifies potential packet starts.</p>
+<p><strong>Source Address (SRC) — 1 byte, offset 1</strong></p>
+<p>Identifies the origin of the data within the training pipeline:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Source</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x01</code></td>
+<td>TEXT_CORPUS</td>
+<td>Natural language text (books, articles, web)</td>
+</tr>
+<tr>
+<td><code>0x02</code></td>
+<td>CODE_REPO</td>
+<td>Source code (functions, classes, files)</td>
+</tr>
+<tr>
+<td><code>0x03</code></td>
+<td>IMAGE_DATA</td>
+<td>Image pixel data or embeddings</td>
+</tr>
+<tr>
+<td><code>0x04</code></td>
+<td>AUDIO_DATA</td>
+<td>Audio waveform or spectogram data</td>
+</tr>
+<tr>
+<td><code>0x05</code></td>
+<td>GRADIENT</td>
+<td>Gradient update from a training step</td>
+</tr>
+<tr>
+<td><code>0x06</code></td>
+<td>SYSTEM_PROMPT</td>
+<td>System-level instruction/context</td>
+</tr>
+<tr>
+<td><code>0x07</code></td>
+<td>WEIGHT_DELTA</td>
+<td>Model weight update (for distributed sync)</td>
+</tr>
+<tr>
+<td><code>0x08</code></td>
+<td>EVALUATION</td>
+<td>Evaluation/benchmark data (not for training)</td>
+</tr>
+<tr>
+<td><code>0x00</code></td>
+<td>UNKNOWN</td>
+<td>Unspecified origin</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Destination Address (DST) — 1 byte, offset 2</strong></p>
+<p>Specifies the target neural network component. This enables <strong>layer-specific routing</strong> — a concept borrowed from L3 network routing:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Destination</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x01</code></td>
+<td>EMBEDDING</td>
+<td>Embedding layer (token → vector)</td>
+</tr>
+<tr>
+<td><code>0x02</code></td>
+<td>ATTENTION</td>
+<td>Self-attention blocks</td>
+</tr>
+<tr>
+<td><code>0x03</code></td>
+<td>FFN</td>
+<td>Feed-forward network blocks</td>
+</tr>
+<tr>
+<td><code>0x04</code></td>
+<td>OUTPUT_HEAD</td>
+<td>Output/classification head</td>
+</tr>
+<tr>
+<td><code>0x05</code></td>
+<td>LORA_ADAPTER</td>
+<td>LoRA adapter layers only</td>
+</tr>
+<tr>
+<td><code>0xFE</code></td>
+<td>SKIP</td>
+<td>Skip this packet (NOP)</td>
+</tr>
+<tr>
+<td><code>0xFF</code></td>
+<td>BROADCAST</td>
+<td>All layers (standard full-network pass)</td>
+</tr>
+</tbody>
+</table>
+<p>For standard training, <code>DST = 0xFF</code> (broadcast). The destination field becomes meaningful in:
+- <strong>Multi-task training</strong>: route code tasks to specialized attention heads
+- <strong>Layer-wise fine-tuning</strong>: target specific transformer blocks
+- <strong>Transfer learning</strong>: freeze some layers, route only to trainable ones</p>
+<p><strong>Type (TYP) — 1 byte, offset 3</strong></p>
+<p>Specifies the encoding format of the payload:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Type</th>
+<th>Description</th>
+<th>Typical Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x01</code></td>
+<td>TOKEN_IDS</td>
+<td>Array of int16 token IDs</td>
+<td>Pre-tokenized text/code</td>
+</tr>
+<tr>
+<td><code>0x02</code></td>
+<td>RAW_UTF8</td>
+<td>Raw UTF-8 encoded text</td>
+<td>Untokenized text (requires CPU tokenization)</td>
+</tr>
+<tr>
+<td><code>0x03</code></td>
+<td>FLOAT16</td>
+<td>Array of float16 values</td>
+<td>Tensor data, gradients</td>
+</tr>
+<tr>
+<td><code>0x04</code></td>
+<td>INT8_QUANT</td>
+<td>Array of int8 quantized values</td>
+<td>Quantized tensors, compressed gradients</td>
+</tr>
+<tr>
+<td><code>0x05</code></td>
+<td>SPARSE_IDX</td>
+<td>Sparse index+value pairs</td>
+<td>Top-K gradient sparsification</td>
+</tr>
+<tr>
+<td><code>0x06</code></td>
+<td>BFLOAT16</td>
+<td>Array of bfloat16 values</td>
+<td>Training-optimized float format</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Payload Length (LEN) — 2 bytes, offset 4-5, big-endian</strong></p>
+<p>Unsigned 16-bit integer specifying the payload size in bytes. Maximum value: 65,535 bytes. Recommended range: 128-2048 bytes for optimal GPU occupancy.</p>
+<p><strong>Payload — variable length, offset 6 to 6+LEN-1</strong></p>
+<p>The actual data. Format determined by the TYP field. For <code>TOKEN_IDS</code> (most common in text training):</p>
+<div class="highlight"><pre><span></span><code>Payload layout for TOKEN_IDS (Type 0x01):
++----------+----------+----------+----------+--- ... ---+
+| GROUP_ID | SEQ_NUM  | TOKEN_0  | TOKEN_1  | TOKEN_N  |
+| 16 bit   | 16 bit   | 16 bit   | 16 bit   | 16 bit   |
++----------+----------+----------+----------+--- ... ---+
+
+GROUP_ID: Links packets belonging to the same training example
+SEQ_NUM:  Ordering within a group (0 = first packet, 1 = second, etc.)
+TOKEN_*:  Pre-tokenized int16 token IDs (model vocabulary indices)
+</code></pre></div>
+
+<p><strong>CRC-16 — 2 bytes, after payload</strong></p>
+<p>CRC-16/CCITT checksum computed over the entire header + payload (bytes 0 through 5+LEN). Polynomial: <code>0x1021</code>, initial value: <code>0xFFFF</code>.</p>
+<p>If the receiver's computed CRC does not match the stored CRC, the packet is <strong>dropped without retransmission</strong>. This is the UDP-semantics design choice — see Section 4 for the theoretical justification.</p>
+<h3 id="23-packet-overhead-analysis">2.3 Packet Overhead Analysis<a class="headerlink" href="#23-packet-overhead-analysis" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Payload Size</th>
+<th>Header (6B) + CRC (2B)</th>
+<th>Total</th>
+<th>Overhead</th>
+<th>Efficiency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>128 bytes</td>
+<td>8 bytes</td>
+<td>136 bytes</td>
+<td>6.25%</td>
+<td>94.1%</td>
+</tr>
+<tr>
+<td>256 bytes</td>
+<td>8 bytes</td>
+<td>264 bytes</td>
+<td>3.13%</td>
+<td>96.9%</td>
+</tr>
+<tr>
+<td>512 bytes</td>
+<td>8 bytes</td>
+<td>520 bytes</td>
+<td>1.56%</td>
+<td>98.5%</td>
+</tr>
+<tr>
+<td>1024 bytes</td>
+<td>8 bytes</td>
+<td>1032 bytes</td>
+<td>0.78%</td>
+<td>99.2%</td>
+</tr>
+<tr>
+<td>2048 bytes</td>
+<td>8 bytes</td>
+<td>2056 bytes</td>
+<td>0.39%</td>
+<td>99.6%</td>
+</tr>
+</tbody>
+</table>
+<p>At the recommended payload size of 512 bytes, NDP achieves <strong>98.5% payload efficiency</strong> — comparable to Ethernet (97.5% at 1500B MTU) and far superior to JSON-based formats where metadata, keys, escaping, and encoding overhead can waste 30-60% of file size.</p>
+<hr />
+<h2 id="3-container-format-qubgpu">3. Container Format (.qubgpu)<a class="headerlink" href="#3-container-format-qubgpu" title="Permanent link">&para;</a></h2>
+<h3 id="31-file-structure">3.1 File Structure<a class="headerlink" href="#31-file-structure" title="Permanent link">&para;</a></h3>
+<p>A <code>.qubgpu</code> file is a sequential container of Knowledge Packets with bookend metadata:</p>
+<div class="highlight"><pre><span></span><code>+=====================+
+| FILE HEADER (32 B)  |  Magic, version, statistics, integrity
++=====================+
+| PACKET 0            |  6B header + payload + 2B CRC
++---------------------+
+| PACKET 1            |
++---------------------+
+| ...                 |
++---------------------+
+| PACKET N-1          |
++=====================+
+| FILE FOOTER (16 B)  |  Final counts, creation time, hash
++=====================+
+</code></pre></div>
+
+<h3 id="32-file-header-32-bytes">3.2 File Header (32 bytes)<a class="headerlink" href="#32-file-header-32-bytes" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Offset  Size    Field               Description
+0       4       magic               ASCII &quot;QGPU&quot; (0x51 0x47 0x50 0x55)
+4       1       version             Protocol version (0x01)
+5       4       packet_count        Total packets in file (uint32, big-endian)
+9       1       source_bitfield     Bitmask of Source types present
+10      1       type_bitfield       Bitmask of Type encodings present
+11      2       avg_payload_size    Average payload length (uint16)
+13      8       creation_timestamp  Unix epoch in milliseconds (uint64)
+21      8       dataset_name_hash   FNV-1a hash of dataset name (uint64)
+29      3       integrity_prefix    First 3 bytes of SHA-256 over all packet payloads
+</code></pre></div>
+
+<h3 id="33-file-footer-16-bytes">3.3 File Footer (16 bytes)<a class="headerlink" href="#33-file-footer-16-bytes" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Offset  Size    Field               Description
+0       4       total_packets       Verified packet count (must match header)
+4       4       total_bytes         Total file size in bytes (uint32)
+8       8       integrity_hash      FNV-1a hash over all packet CRCs (fast verification)
+</code></pre></div>
+
+<h3 id="34-memory-mapped-access">3.4 Memory-Mapped Access<a class="headerlink" href="#34-memory-mapped-access" title="Permanent link">&para;</a></h3>
+<p><code>.qubgpu</code> files are designed for memory-mapped I/O (<code>mmap</code>). Since packets have a length field, a reader can jump between packets without reading payloads:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Pseudocode: scan packets without loading payloads</span>
+<span class="n">offset</span> <span class="o">=</span> <span class="mi">32</span>  <span class="c1"># skip file header</span>
+<span class="k">while</span> <span class="n">offset</span> <span class="o">&lt;</span> <span class="n">file_size</span> <span class="o">-</span> <span class="mi">16</span><span class="p">:</span>  <span class="c1"># stop before footer</span>
+    <span class="n">preamble</span> <span class="o">=</span> <span class="n">buffer</span><span class="p">[</span><span class="n">offset</span><span class="p">]</span>       <span class="c1"># 0xAA check</span>
+    <span class="n">payload_len</span> <span class="o">=</span> <span class="p">(</span><span class="n">buffer</span><span class="p">[</span><span class="n">offset</span><span class="o">+</span><span class="mi">4</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">8</span><span class="p">)</span> <span class="o">|</span> <span class="n">buffer</span><span class="p">[</span><span class="n">offset</span><span class="o">+</span><span class="mi">5</span><span class="p">]</span>
+    <span class="n">packet_end</span> <span class="o">=</span> <span class="n">offset</span> <span class="o">+</span> <span class="mi">6</span> <span class="o">+</span> <span class="n">payload_len</span> <span class="o">+</span> <span class="mi">2</span>
+    <span class="c1"># Process or skip</span>
+    <span class="n">offset</span> <span class="o">=</span> <span class="n">packet_end</span>
+</code></pre></div>
+
+<hr />
+<h2 id="4-crc-drop-data-level-noise-injection">4. CRC-Drop: Data-Level Noise Injection<a class="headerlink" href="#4-crc-drop-data-level-noise-injection" title="Permanent link">&para;</a></h2>
+<h3 id="41-theoretical-foundation">4.1 Theoretical Foundation<a class="headerlink" href="#41-theoretical-foundation" title="Permanent link">&para;</a></h3>
+<p>In standard training, data integrity is assumed — every token in the dataset reaches the model exactly as intended. NDP breaks this assumption deliberately.</p>
+<p>When a packet's CRC-16 validation fails, the packet is <strong>discarded</strong>. The training step proceeds with a reduced batch (or the slot is filled with padding tokens). This creates a form of <strong>data-level regularization</strong> with parallels to established techniques:</p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Level</th>
+<th>Mechanism</th>
+<th>Citation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dropout</strong></td>
+<td>Neuron</td>
+<td>Randomly zero activation outputs</td>
+<td>Srivastava et al., 2014</td>
+</tr>
+<tr>
+<td><strong>DropConnect</strong></td>
+<td>Weight</td>
+<td>Randomly zero weight connections</td>
+<td>Wan et al., 2013</td>
+</tr>
+<tr>
+<td><strong>Cutout</strong></td>
+<td>Input patch</td>
+<td>Mask rectangular regions of input</td>
+<td>DeVries &amp; Taylor, 2017</td>
+</tr>
+<tr>
+<td><strong>Token Dropout</strong></td>
+<td>Token</td>
+<td>Randomly remove input tokens</td>
+<td>Hou et al., 2022</td>
+</tr>
+<tr>
+<td><strong>CRC-Drop (NDP)</strong></td>
+<td>Packet</td>
+<td>Drop entire data segments on integrity failure</td>
+<td><em>This work</em></td>
+</tr>
+</tbody>
+</table>
+<p>CRC-Drop is unique in that it operates at the <strong>transport level</strong>, not the model level. The model architecture is unmodified — noise is injected through the data delivery mechanism itself.</p>
+<h3 id="42-biological-analogy">4.2 Biological Analogy<a class="headerlink" href="#42-biological-analogy" title="Permanent link">&para;</a></h3>
+<p>Biological neural networks routinely process incomplete sensory input. Visual processing continues when parts of the retinal image are occluded. Language comprehension persists through missing phonemes. The brain does not "retransmit" failed sensory packets — it reconstructs meaning from partial information.</p>
+<p>CRC-Drop mirrors this behavior. By training on occasionally incomplete data streams, the model develops robustness to missing context — a valuable property for real-world deployment where inputs are often noisy, truncated, or malformed.</p>
+<h3 id="43-configurable-drop-rate">4.3 Configurable Drop Rate<a class="headerlink" href="#43-configurable-drop-rate" title="Permanent link">&para;</a></h3>
+<p>The CRC drop rate is controllable as a training hyperparameter:</p>
+<table>
+<thead>
+<tr>
+<th>Drop Rate</th>
+<th>Expected Effect</th>
+<th>Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0%</td>
+<td>Baseline (standard training)</td>
+<td>Control condition</td>
+</tr>
+<tr>
+<td>1%</td>
+<td>Minimal noise, negligible quality impact</td>
+<td>Production training</td>
+</tr>
+<tr>
+<td>5%</td>
+<td>Moderate noise, potential robustness gains</td>
+<td>Robustness experiments</td>
+</tr>
+<tr>
+<td>10%</td>
+<td>Significant noise, may degrade accuracy</td>
+<td>Research / ablation</td>
+</tr>
+<tr>
+<td>20%+</td>
+<td>Excessive noise, likely harmful</td>
+<td>Stress testing only</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Hypothesis</strong>: Models trained at 5% CRC-Drop will show improved performance on noisy/truncated evaluation prompts compared to 0% baselines, with minimal degradation on clean benchmarks.</p>
+<h3 id="44-drop-patterns">4.4 Drop Patterns<a class="headerlink" href="#44-drop-patterns" title="Permanent link">&para;</a></h3>
+<p>Beyond uniform random drops, NDP supports configurable loss patterns:</p>
+<ul>
+<li><strong>Uniform Random</strong>: Each packet independently dropped with probability <em>p</em>. Simplest model.</li>
+<li><strong>Burst Drop</strong>: Drop <em>k</em> consecutive packets with probability <em>p</em>. Simulates network congestion in distributed training.</li>
+<li><strong>Source-Biased Drop</strong>: Higher drop probability for over-represented source types. Acts as implicit data balancing.</li>
+</ul>
+<hr />
+<h2 id="5-osi-to-neural-layer-mapping">5. OSI-to-Neural Layer Mapping<a class="headerlink" href="#5-osi-to-neural-layer-mapping" title="Permanent link">&para;</a></h2>
+<h3 id="51-the-architectural-homomorphism">5.1 The Architectural Homomorphism<a class="headerlink" href="#51-the-architectural-homomorphism" title="Permanent link">&para;</a></h3>
+<p>We propose a mapping between the OSI network model and transformer neural network architecture:</p>
+<div class="highlight"><pre><span></span><code>    OSI Network Layer              Neural Network Analog
+    ─────────────────              ─────────────────────
+
+    Layer 7: Application     ←→    Training Objective (Loss Function)
+    Layer 6: Presentation    ←→    Output Decoding (Softmax, Detokenization)
+    Layer 5: Session         ←→    Training Session (Epoch, Batch Management)
+    Layer 4: Transport       ←→    Training Loop (UDP-style, fire-and-forget)
+    Layer 3: Network         ←→    Embedding Layer (L3 Switch — routes by Dest)
+    Layer 2: Data Link       ←→    Knowledge Packet (Ethernet Frame analog)
+    Layer 1: Physical        ←→    GPU Memory / PCIe / NVLink (physical transport)
+</code></pre></div>
+
+<h3 id="52-layer-3-routing-in-practice">5.2 Layer 3 Routing in Practice<a class="headerlink" href="#52-layer-3-routing-in-practice" title="Permanent link">&para;</a></h3>
+<p>The most immediately useful mapping is L3 routing via the <code>Destination</code> field. The embedding layer reads each packet's <code>DST</code> byte and dispatches the payload:</p>
+<div class="highlight"><pre><span></span><code>Packet DST=0xFF (Broadcast):
+    Embedding → Attention_1 → FFN_1 → ... → Attention_N → FFN_N → Output
+    (Standard full-network forward pass)
+
+Packet DST=0x02 (Attention):
+    Skip Embedding → Attention_1 → ... → Attention_N → (no output head)
+    (Fine-tune attention layers only — e.g., for style transfer)
+
+Packet DST=0x05 (LoRA Adapter):
+    Skip Embedding → LoRA_A → LoRA_B → (apply delta to base weights)
+    (QLoRA fine-tuning — route data only through adapter layers)
+</code></pre></div>
+
+<p>This enables:
+- <strong>Multi-task training</strong>: Different tasks route to different specialized sub-networks within the same model
+- <strong>Progressive fine-tuning</strong>: Start with DST=0xFF, then narrow to DST=0x02 (attention only), then DST=0x05 (LoRA only)
+- <strong>Mixture-of-Experts</strong>: Route packets to specific expert FFN blocks based on source type</p>
+<h3 id="53-layer-1-physical-transport">5.3 Layer 1: Physical Transport<a class="headerlink" href="#53-layer-1-physical-transport" title="Permanent link">&para;</a></h3>
+<p>Knowledge Packets are transport-agnostic. They can flow over:</p>
+<table>
+<thead>
+<tr>
+<th>Transport</th>
+<th>Latency</th>
+<th>Bandwidth</th>
+<th>Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>mmap</strong> (local file)</td>
+<td>~0.1μs</td>
+<td>&gt;50 GB/s</td>
+<td>Single-GPU training from <code>.qubgpu</code> file</td>
+</tr>
+<tr>
+<td><strong>PCIe DMA</strong></td>
+<td>~1μs</td>
+<td>32 GB/s (Gen4)</td>
+<td>Host → GPU memory transfer</td>
+</tr>
+<tr>
+<td><strong>NVLink</strong></td>
+<td>~0.3μs</td>
+<td>600 GB/s</td>
+<td>Multi-GPU intra-node packet exchange</td>
+</tr>
+<tr>
+<td><strong>RDMA/InfiniBand</strong></td>
+<td>~1μs</td>
+<td>400 Gbps</td>
+<td>Multi-node data center training</td>
+</tr>
+<tr>
+<td><strong>UDP/Internet</strong></td>
+<td>~10-100ms</td>
+<td>Variable</td>
+<td>Distributed/federated training</td>
+</tr>
+<tr>
+<td><strong>QUIC/WebTransport</strong></td>
+<td>~10-50ms</td>
+<td>Variable</td>
+<td>Browser-based monitoring/streaming</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-gpu-kernel-architecture">6. GPU Kernel Architecture<a class="headerlink" href="#6-gpu-kernel-architecture" title="Permanent link">&para;</a></h2>
+<h3 id="61-the-three-kernel-pipeline">6.1 The Three-Kernel Pipeline<a class="headerlink" href="#61-the-three-kernel-pipeline" title="Permanent link">&para;</a></h3>
+<p>NDP processing on the GPU follows a three-stage pipeline, each implemented as a CUDA kernel:</p>
+<div class="highlight"><pre><span></span><code>    ┌──────────────────┐
+    │ Raw byte buffer   │  (DMA&#39;d from host or mmap&#39;d from file)
+    │ in GPU VRAM       │
+    └────────┬─────────┘
+             │
+    ┌────────▼─────────┐
+    │ KERNEL 1: DECODE  │  Each CUDA thread reads 6 bytes at fixed offsets.
+    │ 10,496 threads    │  Extracts: preamble, src, dst, type, length.
+    │ = 10,496 packets  │  No branching, no string ops. Pure offset reads.
+    └────────┬─────────┘
+             │
+    ┌────────▼─────────┐
+    │ KERNEL 2: CRC     │  Each thread computes CRC-16 over its packet.
+    │ VALIDATE          │  Compares with stored CRC. Sets valid[i] = true/false.
+    │                   │  Invalid packets → marked for skip (UDP semantics).
+    └────────┬─────────┘
+             │
+    ┌────────▼─────────┐
+    │ KERNEL 3: ROUTE   │  Reads DST field. Scatters payload to target buffer:
+    │                   │  DST=0xFF → main training buffer
+    │                   │  DST=0x02 → attention-only buffer
+    │                   │  DST=0x05 → LoRA adapter buffer
+    └────────┬─────────┘
+             │
+    ┌────────▼─────────┐
+    │ PyTorch Training  │  Standard forward/backward pass on routed tensors.
+    │ (unmodified)      │  Data arrived pre-tokenized, pre-routed, zero-copy.
+    └──────────────────┘
+</code></pre></div>
+
+<h3 id="62-performance-model">6.2 Performance Model<a class="headerlink" href="#62-performance-model" title="Permanent link">&para;</a></h3>
+<p><strong>Decode throughput (theoretical)</strong>:</p>
+<p>RTX 3090: 10,496 CUDA cores × 1.70 GHz boost = 17.8 TOPS (int8)</p>
+<p>Each decode operation reads 6 bytes → 5 field extractions (byte reads). At 1 operation per clock per core:</p>
+<div class="highlight"><pre><span></span><code>Packets/sec = 10,496 cores × 1.70 GHz = 17.8 billion ops/sec
+At ~5 ops per packet decode: ~3.56 billion packets/sec theoretical maximum
+Practical (memory-bound): estimate 100M-500M packets/sec
+</code></pre></div>
+
+<p>For comparison: a typical 50K-sample training dataset at 512B average payload size = ~50,000 packets. Decoding the entire dataset takes approximately <strong>0.1-0.5 milliseconds</strong> on the GPU. The traditional CPU JSON parsing + tokenization path takes <strong>5-30 seconds</strong> for the same data.</p>
+<h3 id="63-memory-layout">6.3 Memory Layout<a class="headerlink" href="#63-memory-layout" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>GPU VRAM (24 GB RTX 3090):
+┌────────────────────────────────┐
+│ Model Weights (~14 GB, 7B 4-bit)│
+├────────────────────────────────┤
+│ Gradient Buffers (~2 GB)        │
+├────────────────────────────────┤
+│ Activation Cache (~4 GB)        │
+├────────────────────────────────┤
+│ NDP Packet Buffer (~512 MB)     │ ← Raw packets DMA&#39;d here
+├────────────────────────────────┤
+│ Decoded Token Buffer (~256 MB)  │ ← Extracted payloads placed here
+├────────────────────────────────┤
+│ Routing Tables (~1 MB)          │ ← DST → buffer offset mappings
+├────────────────────────────────┤
+│ Free (~3.2 GB)                  │
+└────────────────────────────────┘
+</code></pre></div>
+
+<hr />
+<h2 id="7-distributed-training-via-ndp">7. Distributed Training via NDP<a class="headerlink" href="#7-distributed-training-via-ndp" title="Permanent link">&para;</a></h2>
+<h3 id="71-gradient-packets">7.1 Gradient Packets<a class="headerlink" href="#71-gradient-packets" title="Permanent link">&para;</a></h3>
+<p>After each training step, gradient updates can be encapsulated as NDP packets:</p>
+<div class="highlight"><pre><span></span><code>Gradient Packet:
+    SRC = 0x05 (GRADIENT)
+    DST = 0xFF (BROADCAST to all layers)
+    TYP = 0x03 (FLOAT16) or 0x04 (INT8_QUANT)
+    Payload = [layer_id: uint16, offset: uint32, gradient_values: float16[]]
+</code></pre></div>
+
+<h3 id="72-federated-training-architecture">7.2 Federated Training Architecture<a class="headerlink" href="#72-federated-training-architecture" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>    ┌─────────────┐    Knowledge     ┌─────────────┐
+    │ Data Source  │───Packets───────▶│  GPU Node A  │
+    │  (.qubgpu)  │      (UDP)       │  (RTX 3090)  │
+    └─────────────┘                  └──────┬──────┘
+                                            │ Gradient
+                                            │ Packets
+    ┌─────────────┐    Knowledge     ┌──────▼──────┐
+    │ Data Source  │───Packets───────▶│  GPU Node B  │
+    │  (.qubgpu)  │      (UDP)       │  (Vast.ai)   │
+    └─────────────┘                  └──────┬──────┘
+                                            │ Gradient
+                                            │ Packets
+                                     ┌──────▼──────┐
+                                     │ Aggregator   │
+                                     │ (merge grads)│
+                                     └──────┬──────┘
+                                            │ Weight Delta
+                                            │ Packets (0x07)
+                                     ┌──────▼──────┐
+                                     │ Broadcast to │
+                                     │ all GPU nodes│
+                                     └─────────────┘
+</code></pre></div>
+
+<p>The key advantage of NDP for distributed training: <strong>identical packet format for data and gradients</strong>. The same infrastructure that delivers training data also carries model updates. No separate communication protocol needed.</p>
+<p>Overhead comparison:
+- <strong>gRPC + Protobuf</strong>: ~100-200 bytes framing per message
+- <strong>NCCL AllReduce</strong>: Optimized but proprietary, single-vendor
+- <strong>NDP Gradient Packet</strong>: 8 bytes overhead per packet</p>
+<hr />
+<h2 id="8-implementation-reference">8. Implementation Reference<a class="headerlink" href="#8-implementation-reference" title="Permanent link">&para;</a></h2>
+<h3 id="81-python-reference-implementation">8.1 Python Reference Implementation<a class="headerlink" href="#81-python-reference-implementation" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span> <span class="nn">struct</span>
+<span class="kn">import</span> <span class="nn">crcmod</span>
+
+<span class="c1"># CRC-16/CCITT</span>
+<span class="n">crc16</span> <span class="o">=</span> <span class="n">crcmod</span><span class="o">.</span><span class="n">predefined</span><span class="o">.</span><span class="n">mkCrcFun</span><span class="p">(</span><span class="s1">&#39;crc-ccitt-false&#39;</span><span class="p">)</span>
+
+<span class="c1"># Constants</span>
+<span class="n">PREAMBLE</span> <span class="o">=</span> <span class="mh">0xAA</span>
+<span class="n">SRC_TEXT</span> <span class="o">=</span> <span class="mh">0x01</span>
+<span class="n">SRC_CODE</span> <span class="o">=</span> <span class="mh">0x02</span>
+<span class="n">DST_BROADCAST</span> <span class="o">=</span> <span class="mh">0xFF</span>
+<span class="n">TYPE_TOKEN_IDS</span> <span class="o">=</span> <span class="mh">0x01</span>
+
+<span class="k">class</span> <span class="nc">KnowledgePacket</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;A single NDP Knowledge Packet.&quot;&quot;&quot;</span>
+
+    <span class="n">HEADER_SIZE</span> <span class="o">=</span> <span class="mi">6</span>
+    <span class="n">CRC_SIZE</span> <span class="o">=</span> <span class="mi">2</span>
+
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">destination</span><span class="p">,</span> <span class="n">type_id</span><span class="p">,</span> <span class="n">payload</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">preamble</span> <span class="o">=</span> <span class="n">PREAMBLE</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="n">source</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">destination</span> <span class="o">=</span> <span class="n">destination</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">type_id</span> <span class="o">=</span> <span class="n">type_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">payload</span> <span class="o">=</span> <span class="n">payload</span>  <span class="c1"># bytes</span>
+
+    <span class="k">def</span> <span class="nf">serialize</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">header</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s1">&#39;&gt;BBBBH&#39;</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">preamble</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">destination</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">type_id</span><span class="p">,</span>
+            <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">payload</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">header</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">payload</span>
+        <span class="n">crc</span> <span class="o">=</span> <span class="n">crc16</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">data</span> <span class="o">+</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s1">&#39;&gt;H&#39;</span><span class="p">,</span> <span class="n">crc</span><span class="p">)</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">deserialize</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">buffer</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+        <span class="n">pre</span><span class="p">,</span> <span class="n">src</span><span class="p">,</span> <span class="n">dst</span><span class="p">,</span> <span class="n">typ</span><span class="p">,</span> <span class="n">length</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s1">&#39;&gt;BBBBH&#39;</span><span class="p">,</span> <span class="n">buffer</span><span class="p">,</span> <span class="n">offset</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">pre</span> <span class="o">!=</span> <span class="n">PREAMBLE</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Invalid preamble: 0x</span><span class="si">{</span><span class="n">pre</span><span class="si">:</span><span class="s2">02X</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">payload_start</span> <span class="o">=</span> <span class="n">offset</span> <span class="o">+</span> <span class="bp">cls</span><span class="o">.</span><span class="n">HEADER_SIZE</span>
+        <span class="n">payload</span> <span class="o">=</span> <span class="n">buffer</span><span class="p">[</span><span class="n">payload_start</span><span class="p">:</span><span class="n">payload_start</span> <span class="o">+</span> <span class="n">length</span><span class="p">]</span>
+        <span class="n">crc_stored</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s1">&#39;&gt;H&#39;</span><span class="p">,</span> <span class="n">buffer</span><span class="p">,</span> <span class="n">payload_start</span> <span class="o">+</span> <span class="n">length</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">crc_computed</span> <span class="o">=</span> <span class="n">crc16</span><span class="p">(</span><span class="n">buffer</span><span class="p">[</span><span class="n">offset</span><span class="p">:</span><span class="n">payload_start</span> <span class="o">+</span> <span class="n">length</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">crc_stored</span> <span class="o">!=</span> <span class="n">crc_computed</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># CRC failure → drop packet (UDP semantics)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">dst</span><span class="p">,</span> <span class="n">typ</span><span class="p">,</span> <span class="n">payload</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="82-dataset-conversion">8.2 Dataset Conversion<a class="headerlink" href="#82-dataset-conversion" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># JSONL → .qubgpu conversion (pseudocode)</span>
+<span class="k">def</span> <span class="nf">convert_jsonl_to_qubgpu</span><span class="p">(</span><span class="n">jsonl_path</span><span class="p">,</span> <span class="n">output_path</span><span class="p">,</span> <span class="n">tokenizer</span><span class="p">):</span>
+    <span class="n">packets</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="n">jsonl_path</span><span class="p">):</span>
+        <span class="n">example</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+        <span class="n">token_ids</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">example</span><span class="p">[</span><span class="s1">&#39;instruction&#39;</span><span class="p">]</span> <span class="o">+</span> <span class="n">example</span><span class="p">[</span><span class="s1">&#39;output&#39;</span><span class="p">])</span>
+
+        <span class="c1"># Split into packets of ~256 tokens each</span>
+        <span class="n">group_id</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">getrandbits</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">seq_num</span><span class="p">,</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">chunks</span><span class="p">(</span><span class="n">token_ids</span><span class="p">,</span> <span class="mi">256</span><span class="p">)):</span>
+            <span class="n">payload</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s1">&#39;&gt;HH&#39;</span><span class="p">,</span> <span class="n">group_id</span><span class="p">,</span> <span class="n">seq_num</span><span class="p">)</span>
+            <span class="n">payload</span> <span class="o">+=</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;&gt;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span><span class="si">}</span><span class="s1">h&#39;</span><span class="p">,</span> <span class="o">*</span><span class="n">chunk</span><span class="p">)</span>
+            <span class="n">packet</span> <span class="o">=</span> <span class="n">KnowledgePacket</span><span class="p">(</span>
+                <span class="n">source</span><span class="o">=</span><span class="n">SRC_CODE</span><span class="p">,</span>
+                <span class="n">destination</span><span class="o">=</span><span class="n">DST_BROADCAST</span><span class="p">,</span>
+                <span class="n">type_id</span><span class="o">=</span><span class="n">TYPE_TOKEN_IDS</span><span class="p">,</span>
+                <span class="n">payload</span><span class="o">=</span><span class="n">payload</span>
+            <span class="p">)</span>
+            <span class="n">packets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">packet</span><span class="p">)</span>
+
+    <span class="n">write_qubgpu_file</span><span class="p">(</span><span class="n">output_path</span><span class="p">,</span> <span class="n">packets</span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2 id="9-evaluation-plan">9. Evaluation Plan<a class="headerlink" href="#9-evaluation-plan" title="Permanent link">&para;</a></h2>
+<h3 id="91-protocol-benchmarks">9.1 Protocol Benchmarks<a class="headerlink" href="#91-protocol-benchmarks" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Target</th>
+<th>Method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Serialize throughput</td>
+<td>&gt;1M packets/sec (Python), &gt;100M (CUDA)</td>
+<td>Time 1M pack/unpack cycles</td>
+</tr>
+<tr>
+<td>CRC detection rate</td>
+<td>100% for 1-2 bit errors</td>
+<td>Systematic bit-flip testing</td>
+</tr>
+<tr>
+<td>File size vs JSONL</td>
+<td>≤80% of equivalent JSONL</td>
+<td>Compare 50K sample dataset</td>
+</tr>
+<tr>
+<td>DataLoader throughput</td>
+<td>&gt;2× standard JSONL loader</td>
+<td>Wall-clock batch loading time</td>
+</tr>
+</tbody>
+</table>
+<h3 id="92-training-ab-test">9.2 Training A/B Test<a class="headerlink" href="#92-training-ab-test" title="Permanent link">&para;</a></h3>
+<p>Train identical Qwen2.5-Coder-7B model on identical 50K coding instruction dataset:
+- <strong>Run A</strong>: Standard HuggingFace JSONL DataLoader (baseline)
+- <strong>Run B</strong>: NDP QubGPU DataLoader (protocol)
+- <strong>Run C</strong>: NDP with 5% CRC-Drop (robustness test)</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Run A (baseline)</th>
+<th>Run B (NDP)</th>
+<th>Run C (NDP+Drop)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Final training loss</td>
+<td>Measure</td>
+<td>≤ Run A</td>
+<td>≤ Run A + ε</td>
+</tr>
+<tr>
+<td>HumanEval pass@1</td>
+<td>~35%</td>
+<td>≥ Run A</td>
+<td>≥ Run A</td>
+</tr>
+<tr>
+<td>Data loading time</td>
+<td>Measure</td>
+<td>&lt; Run A</td>
+<td>&lt; Run A</td>
+</tr>
+<tr>
+<td>Total wall-clock</td>
+<td>Measure</td>
+<td>&lt; Run A</td>
+<td>&lt; Run A</td>
+</tr>
+<tr>
+<td>Noisy-prompt eval</td>
+<td>Measure</td>
+<td>≥ Run A</td>
+<td><strong>&gt; Run A</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="93-robustness-evaluation">9.3 Robustness Evaluation<a class="headerlink" href="#93-robustness-evaluation" title="Permanent link">&para;</a></h3>
+<p>Evaluate all three models on a "noisy prompt" benchmark:
+- Randomly truncate 10% of prompt tokens
+- Insert random token noise at 5% positions
+- Feed malformed/incomplete code snippets</p>
+<p><strong>Hypothesis</strong>: Run C (CRC-Drop trained) outperforms Run A and Run B on noisy inputs.</p>
+<hr />
+<h2 id="10-related-work">10. Related Work<a class="headerlink" href="#10-related-work" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Apache Arrow / Parquet</strong>: Columnar binary formats for data interchange. Optimized for CPU analytics, not GPU training. NDP is optimized for GPU-parallel decode.</li>
+<li><strong>TFRecord (TensorFlow)</strong>: Protocol-buffer-based binary training format. More complex headers, not designed for parallel GPU decode.</li>
+<li><strong>WebDataset</strong>: Tar-based training data format. Sequential access only, no structured headers for GPU routing.</li>
+<li><strong>Mosaic StreamingDataset</strong>: Shard-based streaming for distributed training. TCP-based, no packet-level integrity or drop semantics.</li>
+<li><strong>NVIDIA DALI</strong>: GPU-accelerated data loading pipeline. Focuses on image augmentation, not binary packet routing.</li>
+<li><strong>GPUDirect RDMA</strong>: Zero-copy GPU memory access. NDP packets are designed to be compatible with GPUDirect for NIC→GPU DMA.</li>
+</ul>
+<p>NDP is unique in treating the training data pipeline as a <strong>networking problem</strong> rather than a storage problem, applying decades of network engineering optimizations to the AI training domain.</p>
+<hr />
+<h2 id="11-conclusion">11. Conclusion<a class="headerlink" href="#11-conclusion" title="Permanent link">&para;</a></h2>
+<p>The Neural Datagram Protocol reimagines AI training data delivery as a packet-switching problem. By encoding training data in fixed-structure binary packets with Ethernet-inspired headers, we enable GPU-parallel decode, transport-level noise injection, and a natural pathway to distributed training over standard network infrastructure.</p>
+<p>The key insight is architectural: a GPU is a massively parallel packet processor. When given data in the right format — fixed offsets, known field sizes, no parsing required — it processes that data with the same efficiency that a network ASIC processes Ethernet frames. NDP provides that format.</p>
+<hr />
+<h2 id="appendix-a-quick-reference">Appendix A: Quick Reference<a class="headerlink" href="#appendix-a-quick-reference" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>Knowledge Packet (NDP v1.0):
+    [0xAA] [SRC] [DST] [TYP] [LEN_HI] [LEN_LO] [PAYLOAD...] [CRC_HI] [CRC_LO]
+
+.qubgpu File:
+    [HEADER 32B] [PACKET_0] [PACKET_1] ... [PACKET_N] [FOOTER 16B]
+
+Source Types: 0x01=Text, 0x02=Code, 0x03=Image, 0x04=Audio, 0x05=Gradient, 0x06=SysPrompt, 0x07=WeightDelta
+Dest Types:   0x01=Embed, 0x02=Attn, 0x03=FFN, 0x04=Output, 0x05=LoRA, 0xFF=Broadcast
+Payload Types: 0x01=TokenIDs, 0x02=UTF8, 0x03=FP16, 0x04=INT8, 0x05=Sparse, 0x06=BF16
+
+CRC: CRC-16/CCITT, polynomial 0x1021, init 0xFFFF
+</code></pre></div>
+
+<hr />
+<p><strong>© 2026 QubitPage Research Division. All rights reserved.</strong>
+<strong>CONFIDENTIAL — Not for public distribution without authorization.</strong></p>
+    </div>
+    <div class="doc-footer">
+        <p>&copy; 2026 QubitPage Research Division. All rights reserved.</p>
+        <p>Generated from NDP Whitepaper v1.0 — Protocol implementation: <a href="https://qubitpage.com">qubitpage.com</a></p>
+    </div>
+</body>
+</html>
