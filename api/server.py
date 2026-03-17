@@ -94,6 +94,45 @@ model_state = {
 model_state["loading"] = False
 
 
+@app.on_event("startup")
+async def auto_load_model():
+    """Auto-load the trained model + LoRA adapter on server startup."""
+    base_path = MODELS_DIR / "qwen-1.5b-base"
+    adapter_path = MODELS_DIR / "large_coding_lora"
+    if base_path.exists() and adapter_path.exists():
+        def do_load():
+            try:
+                from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+                from peft import PeftModel
+                model_state["loading"] = True
+                tokenizer = AutoTokenizer.from_pretrained(str(base_path), trust_remote_code=True)
+                bnb_config = BitsAndBytesConfig(
+                    load_in_4bit=True,
+                    bnb_4bit_compute_dtype=torch.bfloat16,
+                    bnb_4bit_use_double_quant=True,
+                    bnb_4bit_quant_type="nf4",
+                )
+                base = AutoModelForCausalLM.from_pretrained(
+                    str(base_path), quantization_config=bnb_config,
+                    device_map="auto", dtype=torch.bfloat16,
+                )
+                model = PeftModel.from_pretrained(base, str(adapter_path))
+                model.eval()
+                model_state["model"] = model
+                model_state["tokenizer"] = tokenizer
+                model_state["model_name"] = f"{base_path.name} + {adapter_path.name}"
+                model_state["adapter_name"] = adapter_path.name
+                model_state["loaded"] = True
+                model_state["loading"] = False
+                print(f"Auto-loaded model: {model_state['model_name']}")
+            except Exception as e:
+                model_state["loading"] = False
+                model_state["loaded"] = False
+                print(f"Auto-load failed: {e}")
+                traceback.print_exc()
+        threading.Thread(target=do_load, daemon=True).start()
+
+
 # ──────────────────────────────────────────────────────────────────────
 # GPU Status
 # ──────────────────────────────────────────────────────────────────────
@@ -577,6 +616,13 @@ async def load_model(
     model_path: str = Form(""),
     base_model: str = Form("Qwen/Qwen2.5-Coder-1.5B-Instruct"),
 ):
+    # If already loaded with the same adapter, skip
+    if model_state["loaded"] and not model_state["loading"]:
+        if model_path and model_state.get("adapter_name") == Path(model_path).name:
+            return {"success": True, "message": "Model already loaded"}
+        if not model_path and not model_state.get("adapter_name"):
+            return {"success": True, "message": "Model already loaded"}
+
     if model_state["loading"]:
         raise HTTPException(409, "Model is already loading")
 
@@ -931,6 +977,10 @@ async def ndpv2_results():
 # ──────────────────────────────────────────────────────────────────────
 # Static Files
 # ──────────────────────────────────────────────────────────────────────
+
+@app.get("/favicon.ico")
+async def favicon():
+    return JSONResponse(content={}, status_code=204)
 
 app.mount("/", StaticFiles(directory="/var/www/qubgpu/html", html=True), name="static")
 
